@@ -51,3 +51,18 @@ Autonomous build log. One section per phase: plan, what was done, check results,
 ### Open issues
 
 - Real LHM sensor naming for the 14600KF is unverified (synthetic uses `P-Core #n` / `E-Core #n`).
+
+## Phase 2: Web MVP, live view
+
+### Plan
+
+- `ng new` (Angular 22.3, zoneless, Vitest, SCSS) into `web/`, joined to the workspaces; root ESLint gets angular-eslint (TS + templates); root `dev` script runs agent + web.
+- Angular Material (M3 dark theme) shell: toolbar with connection indicator, side nav. Nav items are added as their phase lands (only Live now), instead of placeholder pages.
+- `core/telemetry`:
+  - `TelemetrySource` (abstract class as DI token) with `SseTelemetrySource` (EventSource → Observable, reconnect with backoff when the browser gives up) and `DemoTelemetrySource` (replays the LHM fixture with jitter, no agent needed; enabled by `?demo=1`, remembered in sessionStorage).
+  - `telemetry.reducer.ts`: pure reducer (connection, status, readings map, 5-min ring buffer). Tests first.
+  - `TelemetryService`: `toSignal(events.pipe(scan(reducer)))` + `computed` selectors `readings`, `history`, `connection`.
+  - `kpis.ts`: auto-detects the 11 KPI tiles from sensor names/IDs with regexes, default thresholds. Tests first against the fixture.
+- `shared/ui`: `KpiTile` (input()s, level shown by color + text), `TimeSeriesChart` (ngx-echarts, lazy-loaded tree-shaken ECharts).
+- `features/live/live-page.ts`: tiles grid + 3 rolling charts (temps, clocks, power); `effect` puts CPU temp in the tab title.
+- Tests: reducer, KPI resolver, KpiTile, Live page with a fake source.
