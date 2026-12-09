@@ -1,0 +1,1385 @@
+{
+  "id": 0,
+  "Text": "Sensor",
+  "Min": "Min",
+  "Value": "Value",
+  "Max": "Max",
+  "ImageURL": "",
+  "Children": [
+    {
+      "id": 128,
+      "Text": "GAMING-PC",
+      "Min": "",
+      "Value": "",
+      "Max": "",
+      "ImageURL": "images_icon/computer.png",
+      "Children": [
+        {
+          "id": 112,
+          "Text": "MSI PRO Z790-A WIFI (MS-7E07)",
+          "Min": "",
+          "Value": "",
+          "Max": "",
+          "ImageURL": "images_icon/mainboard.png",
+          "HardwareId": "/motherboard",
+          "Children": [
+            {
+              "id": 111,
+              "Text": "Nuvoton NCT6687D",
+              "Min": "",
+              "Value": "",
+              "Max": "",
+              "ImageURL": "images_icon/chip.png",
+              "HardwareId": "/lpc/nct6687d/0",
+              "Children": [
+                {
+                  "id": 97,
+                  "Text": "Voltages",
+                  "Min": "",
+                  "Value": "",
+                  "Max": "",
+                  "ImageURL": "images_icon/voltage.png",
+                  "Children": [
+                    {
+                      "id": 93,
+                      "Text": "+12V",
+                      "Min": "12,0 V",
+                      "Value": "12,1 V",
+                      "Max": "12,2 V",
+                      "SensorId": "/lpc/nct6687d/0/voltage/0",
+                      "Type": "Voltage",
+                      "ImageURL": "images/transparent.png",
+                      "Children": []
+                    },
+                    {
+                      "id": 94,
+                      "Text": "+5V",
+                      "Min": "5,0 V",
+                      "Value": "5,0 V",
+                      "Max": "5,1 V",
+                      "SensorId": "/lpc/nct6687d/0/voltage/1",
+                      "Type": "Voltage",
+                      "ImageURL": "images/transparent.png",
+                      "Children": []
+                    },
+                    {
+                      "id": 95,
+                      "Text": "Vcore",
+                      "Min": "1,2 V",
+                      "Value": "1,3 V",
+                      "Max": "1,3 V",
+                      "SensorId": "/lpc/nct6687d/0/voltage/2",
+                      "Type": "Voltage",
+                      "ImageURL": "images/transparent.png",
+                      "Children": []
+                    },
+                    {
+                      "id": 96,
+                      "Text": "DRAM",
+                      "Min": "1,3 V",
+                      "Value": "1,4 V",
+                      "Max": "1,4 V",
+                      "SensorId": "/lpc/nct6687d/0/voltage/3",
+                      "Type": "Voltage",
+                      "ImageURL": "images/transparent.png",
+                      "Children": []
+                    }
+                  ]
+                },
+                {
+                  "id": 102,
+                  "Text": "Temperatures",
+                  "Min": "",
+                  "Value": "",
+                  "Max": "",
+                  "ImageURL": "images_icon/temperature.png",
+                  "Children": [
+                    {
+                      "id": 98,
+                      "Text": "CPU",
+                      "Min": "48,3 °C",
+                      "Value": "69,0 °C",
+                      "Max": "89,7 °C",
+                      "SensorId": "/lpc/nct6687d/0/temperature/0",
+                      "Type": "Temperature",
+                      "ImageURL": "images/transparent.png",
+                      "Children": []
+                    },
+                    {
+                      "id": 99,
+                      "Text": "System",
+                      "Min": "32,4 °C",
+                      "Value": "36,0 °C",
+                      "Max": "39,6 °C",
+                      "SensorId": "/lpc/nct6687d/0/temperature/1",
+                      "Type": "Temperature",
+                      "ImageURL": "images/transparent.png",
+                      "Children": []
+                    },
+                    {
+                      "id": 100,
+                      "Text": "VRM MOS",
+                      "Min": "41,6 °C",
+                      "Value": "52,0 °C",
+                      "Max": "62,4 °C",
+                      "SensorId": "/lpc/nct6687d/0/temperature/2",
+                      "Type": "Temperature",
+                      "ImageURL": "images/transparent.png",
+                      "Children": []
+                    },
+                    {
+                      "id": 101,
+                      "Text": "PCH",
+                      "Min": "42,3 °C",
+                      "Value": "47,0 °C",
+                      "Max": "51,7 °C",
+                      "SensorId": "/lpc/nct6687d/0/temperature/3",
+                      "Type": "Temperature",
+                      "ImageURL": "images/transparent.png",
+                      "Children": []
+                    }
+                  ]
+                },
+                {
+                  "id": 107,
+                  "Text": "Fans",
+                  "Min": "",
+                  "Value": "",
+                  "Max": "",
+                  "ImageURL": "images_icon/fan.png",
+                  "Children": [
+                    {
+                      "id": 103,
+                      "Text": "CPU Fan",
+                      "Min": "726,0 RPM",
+                      "Value": "1210,0 RPM",
+                      "Max": "1694,0 RPM",
+                      "SensorId": "/lpc/nct6687d/0/fan/0",
+                      "Type": "Fan",
+                      "ImageURL": "images/transparent.png",
+                      "Children": []
+                    },
+                    {
+                      "id": 104,
+                      "Text": "Pump Fan",
+                      "Min": "2517,5 RPM",
+                      "Value": "2650,0 RPM",
+                      "Max": "2782,5 RPM",
+                      "SensorId": "/lpc/nct6687d/0/fan/1",
+                      "Type": "Fan",
+                      "ImageURL": "images/transparent.png",
+                      "Children": []
+                    },
+                    {
+                      "id": 105,
+                      "Text": "System Fan #1",
+                      "Min": "616,0 RPM",
+                      "Value": "880,0 RPM",
+                      "Max": "1144,0 RPM",
+                      "SensorId": "/lpc/nct6687d/0/fan/2",
+                      "Type": "Fan",
+                      "ImageURL": "images/transparent.png",
+                      "Children": []
+                    },
+                    {
+                      "id": 106,
+                      "Text": "System Fan #2",
+                      "Min": "-",
+                      "Value": "-",
+                      "Max": "-",
+                      "SensorId": "/lpc/nct6687d/0/fan/3",
+                      "Type": "Fan",
+                      "ImageURL": "images/transparent.png",
+                      "Children": []
+                    }
+                  ]
+                },
+                {
+                  "id": 110,
+                  "Text": "Controls",
+                  "Min": "",
+                  "Value": "",
+                  "Max": "",
+                  "ImageURL": "images_icon/control.png",
+                  "Children": [
+                    {
+                      "id": 108,
+                      "Text": "CPU Fan",
+                      "Min": "28,8 %",
+                      "Value": "48,0 %",
+                      "Max": "67,2 %",
+                      "SensorId": "/lpc/nct6687d/0/control/0",
+                      "Type": "Control",
+                      "ImageURL": "images/transparent.png",
+                      "Children": []
+                    },
+                    {
+                      "id": 109,
+                      "Text": "System Fan #1",
+                      "Min": "28,0 %",
+                      "Value": "40,0 %",
+                      "Max": "52,0 %",
+                      "SensorId": "/lpc/nct6687d/0/control/2",
+                      "Type": "Control",
+                      "ImageURL": "images/transparent.png",
+                      "Children": []
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": 64,
+          "Text": "Intel Core i5-14600KF",
+          "Min": "",
+          "Value": "",
+          "Max": "",
+          "ImageURL": "images_icon/cpu.png",
+          "HardwareId": "/intelcpu/0",
+          "Children": [
+            {
+              "id": 8,
+              "Text": "Voltages",
+              "Min": "",
+              "Value": "",
+              "Max": "",
+              "ImageURL": "images_icon/voltage.png",
+              "Children": [
+                {
+                  "id": 1,
+                  "Text": "CPU Core",
+                  "Min": "1,2 V",
+                  "Value": "1,2 V",
+                  "Max": "1,3 V",
+                  "SensorId": "/intelcpu/0/voltage/0",
+                  "Type": "Voltage",
+                  "ImageURL": "images/transparent.png",
+                  "Children": []
+                },
+                {
+                  "id": 2,
+                  "Text": "P-Core #1",
+                  "Min": "1,2 V",
+                  "Value": "1,2 V",
+                  "Max": "1,3 V",
+                  "SensorId": "/intelcpu/0/voltage/1",
+                  "Type": "Voltage",
+                  "ImageURL": "images/transparent.png",
+                  "Children": []
+                },
+                {
+                  "id": 3,
+                  "Text": "P-Core #2",
+                  "Min": "1,2 V",
+                  "Value": "1,2 V",
+                  "Max": "1,3 V",
+                  "SensorId": "/intelcpu/0/voltage/2",
+                  "Type": "Voltage",
+                  "ImageURL": "images/transparent.png",
+                  "Children": []
+                },
+                {
+                  "id": 4,
+                  "Text": "P-Core #3",
+                  "Min": "1,2 V",
+                  "Value": "1,3 V",
+                  "Max": "1,3 V",
+                  "SensorId": "/intelcpu/0/voltage/3",
+                  "Type": "Voltage",
+                  "ImageURL": "images/transparent.png",
+                  "Children": []
+                },
+                {
+                  "id": 5,
+                  "Text": "P-Core #4",
+                  "Min": "1,2 V",
+                  "Value": "1,2 V",
+                  "Max": "1,3 V",
+                  "SensorId": "/intelcpu/0/voltage/4",
+                  "Type": "Voltage",
+                  "ImageURL": "images/transparent.png",
+                  "Children": []
+                },
+                {
+                  "id": 6,
+                  "Text": "P-Core #5",
+                  "Min": "1,2 V",
+                  "Value": "1,2 V",
+                  "Max": "1,3 V",
+                  "SensorId": "/intelcpu/0/voltage/5",
+                  "Type": "Voltage",
+                  "ImageURL": "images/transparent.png",
+                  "Children": []
+                },
+                {
+                  "id": 7,
+                  "Text": "P-Core #6",
+                  "Min": "1,2 V",
+                  "Value": "1,2 V",
+                  "Max": "1,3 V",
+                  "SensorId": "/intelcpu/0/voltage/6",
+                  "Type": "Voltage",
+                  "ImageURL": "images/transparent.png",
+                  "Children": []
+                }
+              ]
+            },
+            {
+              "id": 12,
+              "Text": "Powers",
+              "Min": "",
+              "Value": "",
+              "Max": "",
+              "ImageURL": "images_icon/power.png",
+              "Children": [
+                {
+                  "id": 9,
+                  "Text": "CPU Package",
+                  "Min": "47,4 W",
+                  "Value": "118,4 W",
+                  "Max": "189,4 W",
+                  "SensorId": "/intelcpu/0/power/0",
+                  "Type": "Power",
+                  "ImageURL": "images/transparent.png",
+                  "Children": []
+                },
+                {
+                  "id": 10,
+                  "Text": "CPU Cores",
+                  "Min": "41,9 W",
+                  "Value": "104,7 W",
+                  "Max": "167,5 W",
+                  "SensorId": "/intelcpu/0/power/1",
+                  "Type": "Power",
+                  "ImageURL": "images/transparent.png",
+                  "Children": []
+                },
+                {
+                  "id": 11,
+                  "Text": "CPU Memory",
+                  "Min": "1,5 W",
+                  "Value": "2,1 W",
+                  "Max": "2,7 W",
+                  "SensorId": "/intelcpu/0/power/2",
+                  "Type": "Power",
+                  "ImageURL": "images/transparent.png",
+                  "Children": []
+                }
+              ]
+            },
+            {
+              "id": 28,
+              "Text": "Clocks",
+              "Min": "",
+              "Value": "",
+              "Max": "",
+              "ImageURL": "images_icon/clock.png",
+              "Children": [
+                {
+                  "id": 13,
+                  "Text": "Bus Speed",
+                  "Min": "100,0 MHz",
+                  "Value": "100,0 MHz",
+                  "Max": "100,0 MHz",
+                  "SensorId": "/intelcpu/0/clock/0",
+                  "Type": "Clock",
+                  "ImageURL": "images/transparent.png",
+                  "Children": []
+                },
+                {
+                  "id": 14,
+                  "Text": "P-Core #1",
+                  "Min": "4240,0 MHz",
+                  "Value": "5300,0 MHz",
+                  "Max": "6360,0 MHz",
+                  "SensorId": "/intelcpu/0/clock/1",
+                  "Type": "Clock",
+                  "ImageURL": "images/transparent.png",
+                  "Children": []
+                },
+                {
+                  "id": 15,
+                  "Text": "P-Core #2",
+                  "Min": "4240,0 MHz",
+                  "Value": "5300,0 MHz",
+                  "Max": "6360,0 MHz",
+                  "SensorId": "/intelcpu/0/clock/2",
+                  "Type": "Clock",
+                  "ImageURL": "images/transparent.png",
+                  "Children": []
+                },
+                {
+                  "id": 16,
+                  "Text": "P-Core #3",
+                  "Min": "4160,0 MHz",
+                  "Value": "5200,0 MHz",
+                  "Max": "6240,0 MHz",
+                  "SensorId": "/intelcpu/0/clock/3",
+                  "Type": "Clock",
+                  "ImageURL": "images/transparent.png",
+                  "Children": []
+                },
+                {
+                  "id": 17,
+                  "Text": "P-Core #4",
+                  "Min": "4160,0 MHz",
+                  "Value": "5200,0 MHz",
+                  "Max": "6240,0 MHz",
+                  "SensorId": "/intelcpu/0/clock/4",
+                  "Type": "Clock",
+                  "ImageURL": "images/transparent.png",
+                  "Children": []
+                },
+                {
+                  "id": 18,
+                  "Text": "P-Core #5",
+                  "Min": "4160,0 MHz",
+                  "Value": "5200,0 MHz",
+                  "Max": "6240,0 MHz",
+                  "SensorId": "/intelcpu/0/clock/5",
+                  "Type": "Clock",
+                  "ImageURL": "images/transparent.png",
+                  "Children": []
+                },
+                {
+                  "id": 19,
+                  "Text": "P-Core #6",
+                  "Min": "4160,0 MHz",
+                  "Value": "5200,0 MHz",
+                  "Max": "6240,0 MHz",
+                  "SensorId": "/intelcpu/0/clock/6",
+                  "Type": "Clock",
+                  "ImageURL": "images/transparent.png",
+                  "Children": []
+                },
+                {
+                  "id": 20,
+                  "Text": "E-Core #1",
+                  "Min": "3200,0 MHz",
+                  "Value": "4000,0 MHz",
+                  "Max": "4800,0 MHz",
+                  "SensorId": "/intelcpu/0/clock/7",
+                  "Type": "Clock",
+                  "ImageURL": "images/transparent.png",
+                  "Children": []
+                },
+                {
+                  "id": 21,
+                  "Text": "E-Core #2",
+                  "Min": "3200,0 MHz",
+                  "Value": "4000,0 MHz",
+                  "Max": "4800,0 MHz",
+                  "SensorId": "/intelcpu/0/clock/8",
+                  "Type": "Clock",
+                  "ImageURL": "images/transparent.png",
+                  "Children": []
+                },
+                {
+                  "id": 22,
+                  "Text": "E-Core #3",
+                  "Min": "3200,0 MHz",
+                  "Value": "4000,0 MHz",
+                  "Max": "4800,0 MHz",
+                  "SensorId": "/intelcpu/0/clock/9",
+                  "Type": "Clock",
+                  "ImageURL": "images/transparent.png",
+                  "Children": []
+                },
+                {
+                  "id": 23,
+                  "Text": "E-Core #4",
+                  "Min": "3200,0 MHz",
+                  "Value": "4000,0 MHz",
+                  "Max": "4800,0 MHz",
+                  "SensorId": "/intelcpu/0/clock/10",
+                  "Type": "Clock",
+                  "ImageURL": "images/transparent.png",
+                  "Children": []
+                },
+                {
+                  "id": 24,
+                  "Text": "E-Core #5",
+                  "Min": "3200,0 MHz",
+                  "Value": "4000,0 MHz",
+                  "Max": "4800,0 MHz",
+                  "SensorId": "/intelcpu/0/clock/11",
+                  "Type": "Clock",
+                  "ImageURL": "images/transparent.png",
+                  "Children": []
+                },
+                {
+                  "id": 25,
+                  "Text": "E-Core #6",
+                  "Min": "3200,0 MHz",
+                  "Value": "4000,0 MHz",
+                  "Max": "4800,0 MHz",
+                  "SensorId": "/intelcpu/0/clock/12",
+                  "Type": "Clock",
+                  "ImageURL": "images/transparent.png",
+                  "Children": []
+                },
+                {
+                  "id": 26,
+                  "Text": "E-Core #7",
+                  "Min": "3200,0 MHz",
+                  "Value": "4000,0 MHz",
+                  "Max": "4800,0 MHz",
+                  "SensorId": "/intelcpu/0/clock/13",
+                  "Type": "Clock",
+                  "ImageURL": "images/transparent.png",
+                  "Children": []
+                },
+                {
+                  "id": 27,
+                  "Text": "E-Core #8",
+                  "Min": "3200,0 MHz",
+                  "Value": "4000,0 MHz",
+                  "Max": "4800,0 MHz",
+                  "SensorId": "/intelcpu/0/clock/14",
+                  "Type": "Clock",
+                  "ImageURL": "images/transparent.png",
+                  "Children": []
+                }
+              ]
+            },
+            {
+              "id": 46,
+              "Text": "Temperatures",
+              "Min": "",
+              "Value": "",
+              "Max": "",
+              "ImageURL": "images_icon/temperature.png",
+              "Children": [
+                {
+                  "id": 29,
+                  "Text": "CPU Package",
+                  "Min": "49,7 °C",
+                  "Value": "71,0 °C",
+                  "Max": "92,3 °C",
+                  "SensorId": "/intelcpu/0/temperature/0",
+                  "Type": "Temperature",
+                  "ImageURL": "images/transparent.png",
+                  "Children": []
+                },
+                {
+                  "id": 30,
+                  "Text": "P-Core #1",
+                  "Min": "47,9 °C",
+                  "Value": "68,5 °C",
+                  "Max": "89,0 °C",
+                  "SensorId": "/intelcpu/0/temperature/1",
+                  "Type": "Temperature",
+                  "ImageURL": "images/transparent.png",
+                  "Children": []
+                },
+                {
+                  "id": 31,
+                  "Text": "P-Core #2",
+                  "Min": "45,6 °C",
+                  "Value": "65,2 °C",
+                  "Max": "84,7 °C",
+                  "SensorId": "/intelcpu/0/temperature/2",
+                  "Type": "Temperature",
+                  "ImageURL": "images/transparent.png",
+                  "Children": []
+                },
+                {
+                  "id": 32,
+                  "Text": "P-Core #3",
+                  "Min": "50,9 °C",
+                  "Value": "72,7 °C",
+                  "Max": "94,6 °C",
+                  "SensorId": "/intelcpu/0/temperature/3",
+                  "Type": "Temperature",
+                  "ImageURL": "images/transparent.png",
+                  "Children": []
+                },
+                {
+                  "id": 33,
+                  "Text": "P-Core #4",
+                  "Min": "51,8 °C",
+                  "Value": "73,9 °C",
+                  "Max": "96,1 °C",
+                  "SensorId": "/intelcpu/0/temperature/4",
+                  "Type": "Temperature",
+                  "ImageURL": "images/transparent.png",
+                  "Children": []
+                },
+                {
+                  "id": 34,
+                  "Text": "P-Core #5",
+                  "Min": "50,8 °C",
+                  "Value": "72,5 °C",
+                  "Max": "94,3 °C",
+                  "SensorId": "/intelcpu/0/temperature/5",
+                  "Type": "Temperature",
+                  "ImageURL": "images/transparent.png",
+                  "Children": []
+                },
+                {
+                  "id": 35,
+                  "Text": "P-Core #6",
+                  "Min": "48,3 °C",
+                  "Value": "69,0 °C",
+                  "Max": "89,7 °C",
+                  "SensorId": "/intelcpu/0/temperature/6",
+                  "Type": "Temperature",
+                  "ImageURL": "images/transparent.png",
+                  "Children": []
+                },
+                {
+                  "id": 36,
+                  "Text": "E-Core #1",
+                  "Min": "43,3 °C",
+                  "Value": "61,9 °C",
+                  "Max": "80,4 °C",
+                  "SensorId": "/intelcpu/0/temperature/7",
+                  "Type": "Temperature",
+                  "ImageURL": "images/transparent.png",
+                  "Children": []
+                },
+                {
+                  "id": 37,
+                  "Text": "E-Core #2",
+                  "Min": "44,2 °C",
+                  "Value": "63,2 °C",
+                  "Max": "82,1 °C",
+                  "SensorId": "/intelcpu/0/temperature/8",
+                  "Type": "Temperature",
+                  "ImageURL": "images/transparent.png",
+                  "Children": []
+                },
+                {
+                  "id": 38,
+                  "Text": "E-Core #3",
+                  "Min": "43,1 °C",
+                  "Value": "61,6 °C",
+                  "Max": "80,1 °C",
+                  "SensorId": "/intelcpu/0/temperature/9",
+                  "Type": "Temperature",
+                  "ImageURL": "images/transparent.png",
+                  "Children": []
+                },
+                {
+                  "id": 39,
+                  "Text": "E-Core #4",
+                  "Min": "41,0 °C",
+                  "Value": "58,5 °C",
+                  "Max": "76,1 °C",
+                  "SensorId": "/intelcpu/0/temperature/10",
+                  "Type": "Temperature",
+                  "ImageURL": "images/transparent.png",
+                  "Children": []
+                },
+                {
+                  "id": 40,
+                  "Text": "E-Core #5",
+                  "Min": "41,2 °C",
+                  "Value": "58,8 °C",
+                  "Max": "76,5 °C",
+                  "SensorId": "/intelcpu/0/temperature/11",
+                  "Type": "Temperature",
+                  "ImageURL": "images/transparent.png",
+                  "Children": []
+                },
+                {
+                  "id": 41,
+                  "Text": "E-Core #6",
+                  "Min": "44,6 °C",
+                  "Value": "63,7 °C",
+                  "Max": "82,8 °C",
+                  "SensorId": "/intelcpu/0/temperature/12",
+                  "Type": "Temperature",
+                  "ImageURL": "images/transparent.png",
+                  "Children": []
+                },
+                {
+                  "id": 42,
+                  "Text": "E-Core #7",
+                  "Min": "44,5 °C",
+                  "Value": "63,5 °C",
+                  "Max": "82,6 °C",
+                  "SensorId": "/intelcpu/0/temperature/13",
+                  "Type": "Temperature",
+                  "ImageURL": "images/transparent.png",
+                  "Children": []
+                },
+                {
+                  "id": 43,
+                  "Text": "E-Core #8",
+                  "Min": "44,3 °C",
+                  "Value": "63,3 °C",
+                  "Max": "82,3 °C",
+                  "SensorId": "/intelcpu/0/temperature/14",
+                  "Type": "Temperature",
+                  "ImageURL": "images/transparent.png",
+                  "Children": []
+                },
+                {
+                  "id": 44,
+                  "Text": "Core Max",
+                  "Min": "51,8 °C",
+                  "Value": "74,0 °C",
+                  "Max": "96,2 °C",
+                  "SensorId": "/intelcpu/0/temperature/15",
+                  "Type": "Temperature",
+                  "ImageURL": "images/transparent.png",
+                  "Children": []
+                },
+                {
+                  "id": 45,
+                  "Text": "Core Average",
+                  "Min": "44,4 °C",
+                  "Value": "63,5 °C",
+                  "Max": "82,5 °C",
+                  "SensorId": "/intelcpu/0/temperature/16",
+                  "Type": "Temperature",
+                  "ImageURL": "images/transparent.png",
+                  "Children": []
+                }
+              ]
+            },
+            {
+              "id": 63,
+              "Text": "Load",
+              "Min": "",
+              "Value": "",
+              "Max": "",
+              "ImageURL": "images_icon/load.png",
+              "Children": [
+                {
+                  "id": 47,
+                  "Text": "CPU Total",
+                  "Min": "3,9 %",
+                  "Value": "38,6 %",
+                  "Max": "73,3 %",
+                  "SensorId": "/intelcpu/0/load/0",
+                  "Type": "Load",
+                  "ImageURL": "images/transparent.png",
+                  "Children": []
+                },
+                {
+                  "id": 48,
+                  "Text": "CPU Core Max",
+                  "Min": "8,7 %",
+                  "Value": "87,5 %",
+                  "Max": "166,3 %",
+                  "SensorId": "/intelcpu/0/load/1",
+                  "Type": "Load",
+                  "ImageURL": "images/transparent.png",
+                  "Children": []
+                },
+                {
+                  "id": 49,
+                  "Text": "P-Core #1",
+                  "Min": "5,8 %",
+                  "Value": "57,5 %",
+                  "Max": "109,3 %",
+                  "SensorId": "/intelcpu/0/load/2",
+                  "Type": "Load",
+                  "ImageURL": "images/transparent.png",
+                  "Children": []
+                },
+                {
+                  "id": 50,
+                  "Text": "P-Core #2",
+                  "Min": "3,9 %",
+                  "Value": "39,0 %",
+                  "Max": "74,1 %",
+                  "SensorId": "/intelcpu/0/load/3",
+                  "Type": "Load",
+                  "ImageURL": "images/transparent.png",
+                  "Children": []
+                },
+                {
+                  "id": 51,
+                  "Text": "P-Core #3",
+                  "Min": "5,8 %",
+                  "Value": "57,5 %",
+                  "Max": "109,3 %",
+                  "SensorId": "/intelcpu/0/load/4",
+                  "Type": "Load",
+                  "ImageURL": "images/transparent.png",
+                  "Children": []
+                },
+                {
+                  "id": 52,
+                  "Text": "P-Core #4",
+                  "Min": "4,3 %",
+                  "Value": "42,9 %",
+                  "Max": "81,6 %",
+                  "SensorId": "/intelcpu/0/load/5",
+                  "Type": "Load",
+                  "ImageURL": "images/transparent.png",
+                  "Children": []
+                },
+                {
+                  "id": 53,
+                  "Text": "P-Core #5",
+                  "Min": "7,7 %",
+                  "Value": "77,2 %",
+                  "Max": "146,6 %",
+                  "SensorId": "/intelcpu/0/load/6",
+                  "Type": "Load",
+                  "ImageURL": "images/transparent.png",
+                  "Children": []
+                },
+                {
+                  "id": 54,
+                  "Text": "P-Core #6",
+                  "Min": "7,1 %",
+                  "Value": "71,1 %",
+                  "Max": "135,0 %",
+                  "SensorId": "/intelcpu/0/load/7",
+                  "Type": "Load",
+                  "ImageURL": "images/transparent.png",
+                  "Children": []
+                },
+                {
+                  "id": 55,
+                  "Text": "E-Core #1",
+                  "Min": "1,5 %",
+                  "Value": "14,7 %",
+                  "Max": "27,9 %",
+                  "SensorId": "/intelcpu/0/load/8",
+                  "Type": "Load",
+                  "ImageURL": "images/transparent.png",
+                  "Children": []
+                },
+                {
+                  "id": 56,
+                  "Text": "E-Core #2",
+                  "Min": "3,5 %",
+                  "Value": "34,9 %",
+                  "Max": "66,3 %",
+                  "SensorId": "/intelcpu/0/load/9",
+                  "Type": "Load",
+                  "ImageURL": "images/transparent.png",
+                  "Children": []
+                },
+                {
+                  "id": 57,
+                  "Text": "E-Core #3",
+                  "Min": "2,4 %",
+                  "Value": "24,0 %",
+                  "Max": "45,6 %",
+                  "SensorId": "/intelcpu/0/load/10",
+                  "Type": "Load",
+                  "ImageURL": "images/transparent.png",
+                  "Children": []
+                },
+                {
+                  "id": 58,
+                  "Text": "E-Core #4",
+                  "Min": "1,2 %",
+                  "Value": "11,8 %",
+                  "Max": "22,5 %",
+                  "SensorId": "/intelcpu/0/load/11",
+                  "Type": "Load",
+                  "ImageURL": "images/transparent.png",
+                  "Children": []
+                },
+                {
+                  "id": 59,
+                  "Text": "E-Core #5",
+                  "Min": "1,1 %",
+                  "Value": "10,7 %",
+                  "Max": "20,3 %",
+                  "SensorId": "/intelcpu/0/load/12",
+                  "Type": "Load",
+                  "ImageURL": "images/transparent.png",
+                  "Children": []
+                },
+                {
+                  "id": 60,
+                  "Text": "E-Core #6",
+                  "Min": "2,6 %",
+                  "Value": "26,1 %",
+                  "Max": "49,6 %",
+                  "SensorId": "/intelcpu/0/load/13",
+                  "Type": "Load",
+                  "ImageURL": "images/transparent.png",
+                  "Children": []
+                },
+                {
+                  "id": 61,
+                  "Text": "E-Core #7",
+                  "Min": "3,5 %",
+                  "Value": "34,9 %",
+                  "Max": "66,3 %",
+                  "SensorId": "/intelcpu/0/load/14",
+                  "Type": "Load",
+                  "ImageURL": "images/transparent.png",
+                  "Children": []
+                },
+                {
+                  "id": 62,
+                  "Text": "E-Core #8",
+                  "Min": "3,5 %",
+                  "Value": "35,4 %",
+                  "Max": "67,2 %",
+                  "SensorId": "/intelcpu/0/load/15",
+                  "Type": "Load",
+                  "ImageURL": "images/transparent.png",
+                  "Children": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": 118,
+          "Text": "Generic Memory",
+          "Min": "",
+          "Value": "",
+          "Max": "",
+          "ImageURL": "images_icon/ram.png",
+          "HardwareId": "/ram",
+          "Children": [
+            {
+              "id": 114,
+              "Text": "Load",
+              "Min": "",
+              "Value": "",
+              "Max": "",
+              "ImageURL": "images_icon/load.png",
+              "Children": [
+                {
+                  "id": 113,
+                  "Text": "Memory",
+                  "Min": "37,1 %",
+                  "Value": "41,2 %",
+                  "Max": "45,3 %",
+                  "SensorId": "/ram/load/0",
+                  "Type": "Load",
+                  "ImageURL": "images/transparent.png",
+                  "Children": []
+                }
+              ]
+            },
+            {
+              "id": 117,
+              "Text": "Data",
+              "Min": "",
+              "Value": "",
+              "Max": "",
+              "ImageURL": "images_icon/data.png",
+              "Children": [
+                {
+                  "id": 115,
+                  "Text": "Memory Used",
+                  "Min": "11,8 GB",
+                  "Value": "13,1 GB",
+                  "Max": "14,4 GB",
+                  "SensorId": "/ram/data/0",
+                  "Type": "Data",
+                  "ImageURL": "images/transparent.png",
+                  "Children": []
+                },
+                {
+                  "id": 116,
+                  "Text": "Memory Available",
+                  "Min": "16,8 GB",
+                  "Value": "18,7 GB",
+                  "Max": "20,6 GB",
+                  "SensorId": "/ram/data/1",
+                  "Type": "Data",
+                  "ImageURL": "images/transparent.png",
+                  "Children": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": 92,
+          "Text": "NVIDIA GeForce RTX 5070",
+          "Min": "",
+          "Value": "",
+          "Max": "",
+          "ImageURL": "images_icon/nvidia.png",
+          "HardwareId": "/gpu-nvidia/0",
+          "Children": [
+            {
+              "id": 68,
+              "Text": "Powers",
+              "Min": "",
+              "Value": "",
+              "Max": "",
+              "ImageURL": "images_icon/power.png",
+              "Children": [
+                {
+                  "id": 65,
+                  "Text": "GPU Package",
+                  "Min": "63,7 W",
+                  "Value": "212,3 W",
+                  "Max": "360,9 W",
+                  "SensorId": "/gpu-nvidia/0/power/0",
+                  "Type": "Power",
+                  "ImageURL": "images/transparent.png",
+                  "Children": []
+                },
+                {
+                  "id": 66,
+                  "Text": "GPU PCIe +12V",
+                  "Min": "7,1 W",
+                  "Value": "14,2 W",
+                  "Max": "21,3 W",
+                  "SensorId": "/gpu-nvidia/0/power/1",
+                  "Type": "Power",
+                  "ImageURL": "images/transparent.png",
+                  "Children": []
+                },
+                {
+                  "id": 67,
+                  "Text": "GPU 16-pin HVPWR",
+                  "Min": "59,0 W",
+                  "Value": "196,8 W",
+                  "Max": "334,6 W",
+                  "SensorId": "/gpu-nvidia/0/power/2",
+                  "Type": "Power",
+                  "ImageURL": "images/transparent.png",
+                  "Children": []
+                }
+              ]
+            },
+            {
+              "id": 72,
+              "Text": "Clocks",
+              "Min": "",
+              "Value": "",
+              "Max": "",
+              "ImageURL": "images_icon/clock.png",
+              "Children": [
+                {
+                  "id": 69,
+                  "Text": "GPU Core",
+                  "Min": "2339,2 MHz",
+                  "Value": "2752,0 MHz",
+                  "Max": "3164,8 MHz",
+                  "SensorId": "/gpu-nvidia/0/clock/0",
+                  "Type": "Clock",
+                  "ImageURL": "images/transparent.png",
+                  "Children": []
+                },
+                {
+                  "id": 70,
+                  "Text": "GPU Memory",
+                  "Min": "12600,9 MHz",
+                  "Value": "14001,0 MHz",
+                  "Max": "15401,1 MHz",
+                  "SensorId": "/gpu-nvidia/0/clock/1",
+                  "Type": "Clock",
+                  "ImageURL": "images/transparent.png",
+                  "Children": []
+                },
+                {
+                  "id": 71,
+                  "Text": "GPU Video",
+                  "Min": "1755,0 MHz",
+                  "Value": "1950,0 MHz",
+                  "Max": "2145,0 MHz",
+                  "SensorId": "/gpu-nvidia/0/clock/2",
+                  "Type": "Clock",
+                  "ImageURL": "images/transparent.png",
+                  "Children": []
+                }
+              ]
+            },
+            {
+              "id": 76,
+              "Text": "Temperatures",
+              "Min": "",
+              "Value": "",
+              "Max": "",
+              "ImageURL": "images_icon/temperature.png",
+              "Children": [
+                {
+                  "id": 73,
+                  "Text": "GPU Core",
+                  "Min": "44,1 °C",
+                  "Value": "63,0 °C",
+                  "Max": "81,9 °C",
+                  "SensorId": "/gpu-nvidia/0/temperature/0",
+                  "Type": "Temperature",
+                  "ImageURL": "images/transparent.png",
+                  "Children": []
+                },
+                {
+                  "id": 74,
+                  "Text": "GPU Hot Spot",
+                  "Min": "52,8 °C",
+                  "Value": "75,5 °C",
+                  "Max": "98,2 °C",
+                  "SensorId": "/gpu-nvidia/0/temperature/1",
+                  "Type": "Temperature",
+                  "ImageURL": "images/transparent.png",
+                  "Children": []
+                },
+                {
+                  "id": 75,
+                  "Text": "GPU Memory Junction",
+                  "Min": "47,6 °C",
+                  "Value": "68,0 °C",
+                  "Max": "88,4 °C",
+                  "SensorId": "/gpu-nvidia/0/temperature/2",
+                  "Type": "Temperature",
+                  "ImageURL": "images/transparent.png",
+                  "Children": []
+                }
+              ]
+            },
+            {
+              "id": 81,
+              "Text": "Load",
+              "Min": "",
+              "Value": "",
+              "Max": "",
+              "ImageURL": "images_icon/load.png",
+              "Children": [
+                {
+                  "id": 77,
+                  "Text": "GPU Core",
+                  "Min": "9,6 %",
+                  "Value": "96,0 %",
+                  "Max": "182,4 %",
+                  "SensorId": "/gpu-nvidia/0/load/0",
+                  "Type": "Load",
+                  "ImageURL": "images/transparent.png",
+                  "Children": []
+                },
+                {
+                  "id": 78,
+                  "Text": "GPU Memory Controller",
+                  "Min": "4,1 %",
+                  "Value": "41,0 %",
+                  "Max": "77,9 %",
+                  "SensorId": "/gpu-nvidia/0/load/1",
+                  "Type": "Load",
+                  "ImageURL": "images/transparent.png",
+                  "Children": []
+                },
+                {
+                  "id": 79,
+                  "Text": "GPU Video Engine",
+                  "Min": "0,0 %",
+                  "Value": "0,0 %",
+                  "Max": "0,0 %",
+                  "SensorId": "/gpu-nvidia/0/load/2",
+                  "Type": "Load",
+                  "ImageURL": "images/transparent.png",
+                  "Children": []
+                },
+                {
+                  "id": 80,
+                  "Text": "GPU Memory",
+                  "Min": "26,1 %",
+                  "Value": "43,5 %",
+                  "Max": "60,9 %",
+                  "SensorId": "/gpu-nvidia/0/load/3",
+                  "Type": "Load",
+                  "ImageURL": "images/transparent.png",
+                  "Children": []
+                }
+              ]
+            },
+            {
+              "id": 84,
+              "Text": "Fans",
+              "Min": "",
+              "Value": "",
+              "Max": "",
+              "ImageURL": "images_icon/fan.png",
+              "Children": [
+                {
+                  "id": 82,
+                  "Text": "GPU Fan 1",
+                  "Min": "740,0 RPM",
+                  "Value": "1480,0 RPM",
+                  "Max": "2220,0 RPM",
+                  "SensorId": "/gpu-nvidia/0/fan/0",
+                  "Type": "Fan",
+                  "ImageURL": "images/transparent.png",
+                  "Children": []
+                },
+                {
+                  "id": 83,
+                  "Text": "GPU Fan 2",
+                  "Min": "747,5 RPM",
+                  "Value": "1495,0 RPM",
+                  "Max": "2242,5 RPM",
+                  "SensorId": "/gpu-nvidia/0/fan/1",
+                  "Type": "Fan",
+                  "ImageURL": "images/transparent.png",
+                  "Children": []
+                }
+              ]
+            },
+            {
+              "id": 87,
+              "Text": "Controls",
+              "Min": "",
+              "Value": "",
+              "Max": "",
+              "ImageURL": "images_icon/control.png",
+              "Children": [
+                {
+                  "id": 85,
+                  "Text": "GPU Fan 1",
+                  "Min": "26,0 %",
+                  "Value": "52,0 %",
+                  "Max": "78,0 %",
+                  "SensorId": "/gpu-nvidia/0/control/0",
+                  "Type": "Control",
+                  "ImageURL": "images/transparent.png",
+                  "Children": []
+                },
+                {
+                  "id": 86,
+                  "Text": "GPU Fan 2",
+                  "Min": "26,0 %",
+                  "Value": "52,0 %",
+                  "Max": "78,0 %",
+                  "SensorId": "/gpu-nvidia/0/control/1",
+                  "Type": "Control",
+                  "ImageURL": "images/transparent.png",
+                  "Children": []
+                }
+              ]
+            },
+            {
+              "id": 91,
+              "Text": "Data",
+              "Min": "",
+              "Value": "",
+              "Max": "",
+              "ImageURL": "images_icon/data.png",
+              "Children": [
+                {
+                  "id": 88,
+                  "Text": "GPU Memory Free",
+                  "Min": "5,5 GB",
+                  "Value": "6,9 GB",
+                  "Max": "8,3 GB",
+                  "SensorId": "/gpu-nvidia/0/smalldata/0",
+                  "Type": "SmallData",
+                  "ImageURL": "images/transparent.png",
+                  "Children": []
+                },
+                {
+                  "id": 89,
+                  "Text": "GPU Memory Used",
+                  "Min": "4,1 GB",
+                  "Value": "5,1 GB",
+                  "Max": "6,1 GB",
+                  "SensorId": "/gpu-nvidia/0/smalldata/1",
+                  "Type": "SmallData",
+                  "ImageURL": "images/transparent.png",
+                  "Children": []
+                },
+                {
+                  "id": 90,
+                  "Text": "GPU Memory Total",
+                  "Min": "12,0 GB",
+                  "Value": "12,0 GB",
+                  "Max": "12,0 GB",
+                  "SensorId": "/gpu-nvidia/0/smalldata/2",
+                  "Type": "SmallData",
+                  "ImageURL": "images/transparent.png",
+                  "Children": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": 119,
+          "Text": "Samsung SSD 990 PRO 2TB",
+          "Min": "",
+          "Value": "",
+          "Max": "",
+          "ImageURL": "images_icon/hdd.png",
+          "Children": [
+            {
+              "id": 122,
+              "Text": "Temperatures",
+              "Min": "",
+              "Value": "",
+              "Max": "",
+              "ImageURL": "images_icon/temperature.png",
+              "Children": [
+                {
+                  "id": 120,
+                  "Text": "Temperature",
+                  "Min": "38,9 °C",
+                  "Value": "41,0 °C",
+                  "Max": "43,1 °C",
+                  "ImageURL": "images/transparent.png",
+                  "Children": []
+                },
+                {
+                  "id": 121,
+                  "Text": "Temperature 2",
+                  "Min": "-",
+                  "Value": "-",
+                  "Max": "-",
+                  "ImageURL": "images/transparent.png",
+                  "Children": []
+                }
+              ]
+            },
+            {
+              "id": 124,
+              "Text": "Load",
+              "Min": "",
+              "Value": "",
+              "Max": "",
+              "ImageURL": "images_icon/load.png",
+              "Children": [
+                {
+                  "id": 123,
+                  "Text": "Used Space",
+                  "Min": "60,2 %",
+                  "Value": "63,4 %",
+                  "Max": "66,6 %",
+                  "ImageURL": "images/transparent.png",
+                  "Children": []
+                }
+              ]
+            },
+            {
+              "id": 127,
+              "Text": "Throughput",
+              "Min": "",
+              "Value": "",
+              "Max": "",
+              "ImageURL": "images_icon/throughput.png",
+              "Children": [
+                {
+                  "id": 125,
+                  "Text": "Read Rate",
+                  "Min": "1,1 MB/s",
+                  "Value": "1,2 MB/s",
+                  "Max": "1,3 MB/s",
+                  "ImageURL": "images/transparent.png",
+                  "Children": []
+                },
+                {
+                  "id": 126,
+                  "Text": "Write Rate",
+                  "Min": "0,4 MB/s",
+                  "Value": "0,4 MB/s",
+                  "Max": "0,4 MB/s",
+                  "ImageURL": "images/transparent.png",
+                  "Children": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
