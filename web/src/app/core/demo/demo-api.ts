@@ -6,9 +6,13 @@ import {
 } from "@angular/common/http";
 import { inject } from "@angular/core";
 import type {
+  FpsSession,
   HistoryResponse,
+  RecorderStatus,
   SensorReading,
+  SessionDetail,
   StoredSensor,
+  UpdateSessionRequest,
 } from "@pc-dash/shared";
 import { map } from "rxjs";
 import { demoReadings } from "./demo-data";
@@ -74,6 +78,10 @@ function answer(req: HttpRequest<unknown>, base: readonly SensorReading[]) {
     );
     return new HttpResponse({ status: 200, body });
   }
+  return notFound(req);
+}
+
+function notFound(req: HttpRequest<unknown>): never {
   throw new HttpErrorResponse({
     status: 404,
     statusText: "Not available in demo mode",
@@ -81,8 +89,51 @@ function answer(req: HttpRequest<unknown>, base: readonly SensorReading[]) {
   });
 }
 
+const summary = ({ frameTimes, ...session }: SessionDetail): FpsSession => {
+  void frameTimes;
+  return session;
+};
+
+function answerSessions(req: HttpRequest<unknown>, sessions: SessionDetail[]) {
+  const path = req.url.split("?")[0];
+  if (req.method === "GET" && path === "/api/sessions") {
+    return new HttpResponse({ status: 200, body: sessions.map(summary) });
+  }
+  if (req.method === "GET" && path === "/api/sessions/current") {
+    const body: RecorderStatus = { state: "idle", session: null, error: null };
+    return new HttpResponse({ status: 200, body });
+  }
+  if (req.method === "POST") {
+    throw new HttpErrorResponse({
+      status: 503,
+      error: {
+        message: "Recording needs the agent; the demo only replays fixtures.",
+      },
+      url: req.url,
+    });
+  }
+  const id = Number(/^\/api\/sessions\/(\d+)$/.exec(path)?.[1]);
+  const session = sessions.find((s) => s.id === id) ?? notFound(req);
+  if (req.method === "GET")
+    return new HttpResponse({ status: 200, body: session });
+  if (req.method === "PATCH") {
+    // shortcut: edits live in memory until reload, fine for a demo.
+    const { tag, notes } = req.body as UpdateSessionRequest;
+    if (tag !== undefined) session.tag = tag;
+    if (notes !== undefined) session.notes = notes;
+    return new HttpResponse({ status: 200, body: summary(session) });
+  }
+  return notFound(req);
+}
+
 /** In demo mode, answers /api/* from fixtures so every page works without the agent. */
 export const demoApiInterceptor: HttpInterceptorFn = (req, next) => {
   if (!inject(DEMO_MODE) || !req.url.startsWith("/api/")) return next(req);
-  return inject(DemoData).baseReadings$.pipe(map((base) => answer(req, base)));
+  const data = inject(DemoData);
+  if (req.url.startsWith("/api/sessions")) {
+    return data.sessions$.pipe(
+      map((sessions) => answerSessions(req, sessions)),
+    );
+  }
+  return data.baseReadings$.pipe(map((base) => answer(req, base)));
 };
