@@ -139,3 +139,35 @@ Autonomous build log. One section per phase: plan, what was done, check results,
 - `shared`: `presentmon.ts` (streaming CSV parser; columns read from the header; frame time = `FrameTime` (early 2.x) or `MsBetweenPresents` (1.x and current 2.x); `NA` rows skipped), `fps-stats.ts` (avg FPS = frames / duration; 1% / 0.1% low = 1000 / p99 / p99.9 frame time; p50/p95/p99; histogram). Tests first against both fixtures. Session/FPS types + new SSE events.
 - `agent`: `presentmon-runner.ts` (spawn with `--process_name X --output_stdout --session_name pcdash --stop_existing_session --terminate_on_proc_exit --no_console_stats`; access-denied / missing-exe detection; never throws), `session-recorder.ts` (one session at a time, frames buffered and written per second, live FPS event each second, stats on stop from the dominant swap chain), tables `fps_sessions` + `frames`. Routes: `POST /api/sessions/start|stop`, `GET /api/sessions`, `GET /api/sessions/current`, `GET /api/sessions/:id`, `PATCH /api/sessions/:id` (tag, notes). Spawn is injected so tests use a fake child process fed from the fixtures.
 - `web`: `features/sessions/`: list page (start/stop form, live FPS, clear error for missing rights, table), detail page at `/sessions/:id` (route param as `input()`): `FrameTimeChart` (165 Hz reference line), `FpsHistogram`, temps/clocks/power for the same window, all on one synced x-axis (ECharts group), heavy charts in `@defer (on viewport)`. Demo interceptor serves two sessions built from the two PresentMon fixtures.
+
+### Done
+
+- Shared: streaming `PresentMonParser` (v1 `MsBetweenPresents`, v2 `FrameTime`, header found after status text, `NA` skipped), `computeFpsStats`, `fpsHistogram`, `dominantSwapChain`, `PROCESS_NAME` rule; session types and `fps` / `session` SSE events.
+- Agent: `SessionRecorder` spawns PresentMon (injected `spawn`), writes frames once per second, sends live FPS each second, computes stats on stop. Tables `fps_sessions` + `frames`. Routes `GET /api/sessions`, `/current`, `/:id`, `PATCH /:id`, `POST /start`, `POST /stop`. Abandoned sessions (agent killed mid-recording) are closed on start-up.
+- Web: Sessions page (Signal Forms start form, Start/Stop, live FPS, agent errors, past-sessions table); session detail `/sessions/:id` (stats, tag/notes form, frame-time chart with 165 Hz line and zoom, FPS histogram, temps/clocks/power for the same window; all time charts share an x range and an ECharts group; histogram and hardware charts in `@defer (on viewport)`).
+- Demo: the interceptor serves sessions built from the PresentMon fixtures (real capture too, when present); tag edits stay in memory; Start answers 503 "needs the agent".
+
+### Checks
+
+- `npm run lint` ✅ · `npm run typecheck` ✅ · `npm test` ✅ (shared 39 + 2 skipped, agent 26, web 47) · `npm run build` ✅ (initial 578 kB raw / 135 kB gzip; sessions chunks 11 kB + 3 kB gzip)
+- Manual (browser): demo list → detail → save notes; form validation (required, `.exe` pattern) and the demo 503 message; real agent without PresentMon shows "PresentMon not found at … set PRESENTMON_PATH".
+- Not tested: a real PresentMon recording (needs your PC, a game, and admin or Performance Log Users rights).
+
+### Decisions
+
+- Runner merged into `session-recorder.ts` (no separate `presentmon-runner.ts`). Reason: the spawn/parse/flush code is ~100 lines; one class is easier to test with the fake child.
+- Frame time stamps = running sum of frame times per swap chain. Reason: works for every PresentMon version without guessing the time column's unit.
+- Stats use the dominant swap chain only; the others are deleted on stop. Reason: overlays (Steam, Discord) present on their own swap chain inside the game.
+- Sessions with zero frames are deleted on stop. Reason: a wrong process name would otherwise leave empty rows.
+- The sessions list refetches when the recorder state or session id changes (read inside the `httpResource` request). Reason: also covers the game exiting on its own.
+- Session detail: `window` uses a value-based `equal`, frame data a separate `computed`. Reason: saving the tag replaces the session object; without this it refetched the hardware history and rebuilt the frame chart (caught by a test).
+- `appFieldErrors` directive. Reason: Material 22.3 `MatInput` never refreshes its error state for Signal Forms (its `ngDoCheck` only handles classic forms), so `<mat-error>` and `aria-invalid` stayed off. Remove when Material fixes it.
+- Signal Forms used here already (start form, tag/notes), not first in Phase 5. Reason: these are real validated forms.
+- Refresh-rate line fixed at 165 Hz for now. Reason: becomes a setting in Phase 5.
+- Initial bundle grew 534 → 578 kB raw (still under the 700 kB warning). `MatNavList` pulls `@angular/forms` (40 kB) into the shell. Accepted; replacing the nav list with plain links would win it back if needed.
+
+### Open issues
+
+- Real PresentMon capture untested; the access-denied text match (`access denied|elevat|administrator|performance log users`) is a guess from the docs. Replace `fixtures/presentmon-sample*.synthetic.csv` with a real capture and try one recording.
+- The detail page of a session that is still recording does not update live (reload shows new frames).
+- Very long sessions (hours at 300 FPS) send millions of frames to the detail page; fine for minutes, would need server-side downsampling for hours.
