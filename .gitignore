@@ -9,3 +9,4 @@ tools/*.exe
 test-results/
 playwright-report/
 .env
+web/public/demo/

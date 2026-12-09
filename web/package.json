@@ -1,0 +1,36 @@
+{
+  "name": "@pc-dash/web",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "ng": "ng",
+    "prestart": "node scripts/copy-demo-data.mjs",
+    "start": "ng serve",
+    "prebuild": "node scripts/copy-demo-data.mjs",
+    "build": "ng build",
+    "typecheck": "ngc -p tsconfig.app.json --noEmit && tsc -p tsconfig.spec.json --noEmit",
+    "test": "ng test --watch=false"
+  },
+  "dependencies": {
+    "@angular/cdk": "~22.3.0",
+    "@angular/common": "~22.3.0",
+    "@angular/compiler": "~22.3.0",
+    "@angular/core": "~22.3.0",
+    "@angular/forms": "~22.3.0",
+    "@angular/material": "~22.3.0",
+    "@angular/platform-browser": "~22.3.0",
+    "@angular/router": "~22.3.0",
+    "@pc-dash/shared": "*",
+    "echarts": "^6.1.0",
+    "ngx-echarts": "^22.0.0",
+    "rxjs": "~7.8.0",
+    "tslib": "^2.9.1"
+  },
+  "devDependencies": {
+    "@angular/build": "~22.3.0",
+    "@angular/cli": "~22.3.0",
+    "@angular/compiler-cli": "~22.3.0",
+    "jsdom": "^31.0.1"
+  }
+}

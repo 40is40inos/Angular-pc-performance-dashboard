@@ -1,0 +1,53 @@
+<a class="skip-link" href="#main">Skip to content</a>
+<mat-toolbar>
+  @if (sidenavMode() === "over") {
+    <button
+      matIconButton
+      type="button"
+      aria-label="Toggle navigation"
+      (click)="sidenav.toggle()"
+    >
+      <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
+        <path fill="currentColor" d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z" />
+      </svg>
+    </button>
+  }
+  <span class="brand">PC Dashboard</span>
+  @if (demo) {
+    <span class="demo-badge" title="Replaying recorded data, no agent"
+      >Demo</span
+    >
+  }
+  <span class="spacer"></span>
+  <app-connection-status />
+</mat-toolbar>
+
+<mat-sidenav-container>
+  <mat-sidenav
+    #sidenav
+    [mode]="sidenavMode()"
+    [opened]="sidenavMode() === 'side'"
+  >
+    <nav aria-label="Main">
+      <mat-nav-list>
+        @for (item of nav; track item.path) {
+          <a
+            mat-list-item
+            [routerLink]="item.path"
+            routerLinkActive
+            #active="routerLinkActive"
+            [activated]="active.isActive"
+            [attr.aria-current]="active.isActive ? 'page' : null"
+            (click)="sidenavMode() === 'over' && sidenav.close()"
+            >{{ item.label }}</a
+          >
+        }
+      </mat-nav-list>
+    </nav>
+  </mat-sidenav>
+  <mat-sidenav-content>
+    <main id="main" tabindex="-1">
+      <router-outlet />
+    </main>
+  </mat-sidenav-content>
+</mat-sidenav-container>

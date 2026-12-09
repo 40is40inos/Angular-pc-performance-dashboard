@@ -51,3 +51,47 @@ Autonomous build log. One section per phase: plan, what was done, check results,
 ### Open issues
 
 - Real LHM sensor naming for the 14600KF is unverified (synthetic uses `P-Core #n` / `E-Core #n`).
+
+## Phase 2: Web MVP, live view
+
+### Plan
+
+- `ng new` (Angular 22.3, zoneless, Vitest, SCSS) into `web/`, joined to the workspaces; root ESLint gets angular-eslint (TS + templates); root `dev` script runs agent + web.
+- Angular Material (M3 dark theme) shell: toolbar with connection indicator, side nav. Nav items are added as their phase lands (only Live now), instead of placeholder pages.
+- `core/telemetry`:
+  - `TelemetrySource` (abstract class as DI token) with `SseTelemetrySource` (EventSource → Observable, reconnect with backoff when the browser gives up) and `DemoTelemetrySource` (replays the LHM fixture with jitter, no agent needed; enabled by `?demo=1`, remembered in sessionStorage).
+  - `telemetry.reducer.ts`: pure reducer (connection, status, readings map, 5-min ring buffer). Tests first.
+  - `TelemetryService`: `toSignal(events.pipe(scan(reducer)))` + `computed` selectors `readings`, `history`, `connection`.
+  - `kpis.ts`: auto-detects the 11 KPI tiles from sensor names/IDs with regexes, default thresholds. Tests first against the fixture.
+- `shared/ui`: `KpiTile` (input()s, level shown by color + text), `TimeSeriesChart` (ngx-echarts, lazy-loaded tree-shaken ECharts).
+- `features/live/live-page.ts`: tiles grid + 3 rolling charts (temps, clocks, power); `effect` puts CPU temp in the tab title.
+- Tests: reducer, KPI resolver, KpiTile, Live page with a fake source.
+
+### Done
+
+- Angular 22.3 app in `web/` (zoneless by default, Vitest, SCSS, Material M3 dark theme), joined to the workspaces. Root `npm run dev` runs agent + web (concurrently); `npm run dev:demo` runs web only.
+- `TelemetrySource` (abstract class token) → `SseTelemetrySource` / `DemoTelemetrySource`, picked in `app.config.ts` from `DEMO_MODE`.
+- `TelemetryService`: `toSignal(source.connect().pipe(scan(telemetryReducer)))` + `computed` views (`readings`, `history`, `connection`, `lastUpdate`, `kpis`).
+- Live page: 11 KPI tiles (auto-detected by regex, threshold colours + text), 3 rolling 5-minute charts, CPU temp in the tab title via `effect`.
+- Agent: heartbeat is now a named `ping` SSE event every 5 s.
+
+### Checks
+
+- `npm run lint` ✅ · `npm run typecheck` ✅ (`ngc --noEmit` checks templates too; verified it catches a template error) · `npm test` ✅ (shared 24 + 1 skipped, agent 6, web 28) · `npm run build` ✅ (initial bundle 416 kB raw / 105 kB gzip; ECharts is a lazy chunk)
+- Manual (browser): demo mode renders tiles + charts; fake LHM → agent → dev proxy → SSE renders live data; killing the agent shows "Agent offline" within ~12 s; restarting it reconnects by itself.
+
+### Decisions
+
+- State is one reducer folded with `scan` and exposed through `toSignal`, not a `linkedSignal`. Reason: a lazily computed signal would skip snapshots that arrive while nothing reads it (e.g. while on another page), leaving gaps in the history.
+- History window is time-based (last 5 min by timestamp), not a fixed count. Reason: stays correct if the poll interval changes (Phase 5).
+- Client watchdog: no event for 12 s → `down` + reconnect. Reason: found in manual testing that the dev proxy keeps the browser's connection open after the agent dies, so `EventSource` never errors.
+- Demo replay jitters the single LHM snapshot with a per-hardware sine wave. Reason: one fixture snapshot is all Phase 0 gives; correlated waves look like a real load.
+- Fixtures are copied into `web/public/demo/` by a `prestart`/`prebuild` script (gitignored). Reason: Angular only serves assets inside the project root.
+- `@pc-dash/shared` is excluded from Vite pre-bundling (`angular.json` → `serve.prebundle.exclude`). Reason: the pre-bundler can't resolve extensionless TS imports in a source-only package.
+- No icon font: one inline SVG for the menu button. Reason: no CDN request from a local tool, no extra dependency.
+- Nav items appear as their phase lands (Live only for now).
+- `.prettierrc.json` only adds the `angular` parser for templates; everything else is Prettier defaults (double quotes).
+
+### Open issues
+
+- KPI patterns are verified only against synthetic names; check the Live page with the real capture.

@@ -1,0 +1,113 @@
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  input,
+} from "@angular/core";
+import type { EChartsCoreOption } from "echarts/core";
+import { NgxEchartsDirective } from "ngx-echarts";
+
+export interface ChartSeries {
+  name: string;
+  /** `[epochMs, value]` pairs; `null` leaves a gap. */
+  data: readonly (readonly [number, number | null])[];
+}
+
+/**
+ * A line chart over time. The layout (`options`) and the data (`merge`) are separate computeds:
+ * new data merges into the existing chart instead of rebuilding it every second.
+ */
+@Component({
+  selector: "app-time-series-chart",
+  imports: [NgxEchartsDirective],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `
+    <h2 class="title">
+      {{ title() }}
+      @if (unit()) {
+        <span class="unit">({{ unit() }})</span>
+      }
+    </h2>
+    <div
+      echarts
+      class="chart"
+      role="img"
+      [attr.aria-label]="ariaLabel()"
+      [options]="options()"
+      [merge]="data()"
+      theme="dark"
+    ></div>
+  `,
+  styles: `
+    :host {
+      display: block;
+      background: var(--mat-sys-surface-container);
+      border-radius: var(--mat-sys-corner-medium);
+      padding: 12px 12px 0;
+    }
+    .title {
+      font: var(--mat-sys-title-small);
+      margin: 0 0 4px;
+    }
+    .unit {
+      color: var(--mat-sys-on-surface-variant);
+    }
+    .chart {
+      height: var(--chart-height, 240px);
+    }
+  `,
+})
+export class TimeSeriesChart {
+  readonly title = input.required<string>();
+  readonly unit = input("");
+  readonly series = input.required<readonly ChartSeries[]>();
+
+  /** Only the names shape the layout; comparing them stops `options` from rebuilding on new data. */
+  private readonly seriesNames = computed(
+    () => this.series().map((s) => s.name),
+    {
+      equal: (a, b) =>
+        a.length === b.length && a.every((name, i) => name === b[i]),
+    },
+  );
+
+  protected readonly ariaLabel = computed(() => {
+    const latest = this.series()
+      .map(
+        (s) =>
+          `${s.name} ${formatValue(s.data.at(-1)?.[1] ?? null)} ${this.unit()}`,
+      )
+      .join(", ");
+    return `${this.title()} chart. Latest: ${latest || "no data"}`;
+  });
+
+  protected readonly options = computed<EChartsCoreOption>(() => {
+    const unit = this.unit();
+    return {
+      backgroundColor: "transparent",
+      animation: false,
+      grid: { left: 48, right: 16, top: 36, bottom: 24 },
+      legend: { type: "scroll", top: 0, data: this.seriesNames() },
+      tooltip: {
+        trigger: "axis",
+        valueFormatter: (v: unknown) =>
+          typeof v === "number" ? `${formatValue(v)} ${unit}` : "—",
+      },
+      xAxis: { type: "time" },
+      yAxis: { type: "value", scale: true },
+      series: this.seriesNames().map((name) => ({
+        name,
+        type: "line",
+        showSymbol: false,
+        sampling: "lttb",
+      })),
+    };
+  });
+
+  protected readonly data = computed<EChartsCoreOption>(() => ({
+    series: this.series().map((s) => ({ data: s.data })),
+  }));
+}
+
+const formatValue = (v: number | null) =>
+  v === null ? "—" : v >= 100 ? v.toFixed(0) : v.toFixed(v >= 10 ? 1 : 3);
