@@ -1,0 +1,11 @@
+node_modules/
+dist/
+coverage/
+.angular/
+*.db
+*.db-*
+agent/data/
+tools/*.exe
+test-results/
+playwright-report/
+.env
