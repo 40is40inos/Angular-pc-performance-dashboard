@@ -171,3 +171,15 @@ Autonomous build log. One section per phase: plan, what was done, check results,
 - Real PresentMon capture untested; the access-denied text match (`access denied|elevat|administrator|performance log users`) is a guess from the docs. Replace `fixtures/presentmon-sample*.synthetic.csv` with a real capture and try one recording.
 - The detail page of a session that is still recording does not update live (reload shows new frames).
 - Very long sessions (hours at 300 FPS) send millions of frames to the detail page; fine for minutes, would need server-side downsampling for hours.
+
+## Phase 5: Compare and Settings
+
+### Plan
+
+- `shared`: `Settings` type (`pinnedTiles` order, `thresholds` per KPI, `pollMs`, `retentionDays`, `refreshHz`) + limits used by both the agent schema and the web form.
+- `agent`: `settings` table (one JSON row), `SettingsStore` (stored values over defaults from env config), `GET/PUT /api/settings` (JSON-schema validated). PUT applies the poll interval to the poller and the retention to the next maintenance run, no restart.
+- `web`: `core/settings/SettingsService` (app-wide `httpResource`, falls back to defaults when the agent is down). Live page shows pinned tiles in the saved order with the saved thresholds; session detail uses `refreshHz`.
+- `web`: `features/settings/`: Signal Forms on a `linkedSignal` copy of the settings (number limits, warn < crit), tile list with CDK drag and drop + "show" checkboxes, Save / Reset to defaults.
+- `web`: `features/compare/` at `/compare?a=&b=`: two session pickers, stats table with deltas (green = better), overlaid frame-time percentile curves, average temps/clocks/power per session from `/api/history`. Links from the Sessions list and session detail.
+- Demo: settings saved in `localStorage`; compare works on the demo sessions.
+- Optional extras (notifications, PWA): skipped unless time is left; not needed for the core.
