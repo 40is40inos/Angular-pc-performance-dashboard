@@ -52,3 +52,23 @@ export interface SnapshotEvent {
   ts: number;
   readings: SensorReading[];
 }
+
+/** Sensor metadata the agent has stored history for. */
+export type StoredSensor = Pick<
+  SensorReading,
+  "id" | "hardware" | "name" | "type" | "unit"
+>;
+
+export interface HistorySeries extends StoredSensor {
+  /** `[bucketStartMs, average]`, oldest first. */
+  points: [number, number][];
+}
+
+/** `GET /api/history?sensors=a,b&from=&to=&step=` */
+export interface HistoryResponse {
+  from: number;
+  to: number;
+  /** Bucket size actually used; may be larger than requested to cap the point count. */
+  stepMs: number;
+  series: HistorySeries[];
+}
