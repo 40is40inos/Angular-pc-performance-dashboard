@@ -52,6 +52,14 @@
               "optimization": false,
               "extractLicenses": false,
               "sourceMap": true
+            },
+            "demo": {
+              "fileReplacements": [
+                {
+                  "replace": "src/app/core/demo/build-flags.ts",
+                  "with": "src/app/core/demo/build-flags.demo.ts"
+                }
+              ]
             }
           },
           "defaultConfiguration": "production"
@@ -64,6 +72,9 @@
             },
             "development": {
               "buildTarget": "web:build:development"
+            },
+            "demo": {
+              "buildTarget": "web:build:development,demo"
             }
           },
           "defaultConfiguration": "development",
