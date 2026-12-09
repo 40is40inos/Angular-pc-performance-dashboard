@@ -1,4 +1,5 @@
 import { DOCUMENT, inject, InjectionToken } from "@angular/core";
+import { FORCE_DEMO } from "./build-flags";
 
 const KEY = "pcdash.demo";
 
@@ -19,6 +20,7 @@ export function detectDemoMode(
 export const DEMO_MODE = new InjectionToken<boolean>("DEMO_MODE", {
   providedIn: "root",
   factory: () => {
+    if (FORCE_DEMO) return true;
     const win = inject(DOCUMENT).defaultView;
     return win
       ? detectDemoMode(win.location.search, win.sessionStorage)

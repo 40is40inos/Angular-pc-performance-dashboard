@@ -17,7 +17,7 @@
     "test": "npm test --workspaces --if-present",
     "build": "npm run build --workspaces --if-present",
     "dev": "concurrently -k -n agent,web -c blue,magenta \"npm run dev -w agent\" \"npm start -w web\"",
-    "dev:demo": "npm start -w web -- --open"
+    "dev:demo": "npm start -w web -- -c demo --open"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
