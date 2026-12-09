@@ -1,0 +1,30 @@
+:host {
+  display: grid;
+  gap: 16px;
+  --chart-height: 360px;
+}
+
+h1 {
+  font: var(--mat-sys-headline-small);
+  margin: 0;
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.sensor-picker {
+  min-width: 320px;
+  flex: 1;
+}
+
+.error {
+  color: var(--mat-sys-error);
+}
+
+.empty {
+  color: var(--mat-sys-on-surface-variant);
+}
