@@ -113,8 +113,14 @@ export class LhmPoller {
   }
 
   private async tick(): Promise<void> {
-    await this.pollOnce();
-    if (this.running)
-      this.timer = setTimeout(() => void this.tick(), this.nextDelayMs());
+    try {
+      await this.pollOnce();
+    } catch (err) {
+      // A failing listener must not stop the poll loop.
+      this.options.log.warn({ err }, "snapshot listener failed");
+    } finally {
+      if (this.running)
+        this.timer = setTimeout(() => void this.tick(), this.nextDelayMs());
+    }
   }
 }
