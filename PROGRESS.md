@@ -196,6 +196,7 @@ Autonomous build log. One section per phase: plan, what was done, check results,
 ### Checks
 
 - `npm run lint` ✅ · `npm run typecheck` ✅ · `npm test` ✅ (shared 39 + 2 skipped, agent 28, web 56) · `npm run build` ✅ (initial 136 kB gzip; Settings chunk 21 kB gzip, Compare 3 kB)
+- Manual (browser, real agent): saving a 2000 ms poll interval reaches the agent's `GET /api/settings`.
 - Manual (browser, demo): reorder by arrows and drag, hide a tile, save → Live follows; crit ≤ warn shows "Must be above warn." and blocks Save; reload keeps settings; Compare the last two shows deltas, curves and averages.
 
 ### Decisions
@@ -213,4 +214,3 @@ Autonomous build log. One section per phase: plan, what was done, check results,
 ### Open issues
 
 - Unsaved edits on the Settings page are replaced if the settings reload (agent reconnects) while editing.
-- Settings were tested against the agent through route tests and in demo mode; not clicked through against a running agent.
