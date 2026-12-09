@@ -13,5 +13,15 @@ export const routes: Routes = [
     title: "History · PC Dashboard",
     loadComponent: () => import("./features/history/history-page"),
   },
+  {
+    path: "sessions",
+    title: "Sessions · PC Dashboard",
+    loadComponent: () => import("./features/sessions/sessions-page"),
+  },
+  {
+    path: "sessions/:id",
+    title: "Session · PC Dashboard",
+    loadComponent: () => import("./features/sessions/session-detail-page"),
+  },
   { path: "**", redirectTo: "live" },
 ];

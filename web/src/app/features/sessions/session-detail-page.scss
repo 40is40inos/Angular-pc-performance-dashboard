@@ -1,0 +1,73 @@
+:host {
+  display: grid;
+  gap: 16px;
+  --chart-height: 280px;
+}
+
+.back {
+  color: var(--mat-sys-primary);
+  width: fit-content;
+}
+
+h1 {
+  font: var(--mat-sys-headline-small);
+  margin: 0;
+}
+
+.when {
+  font: var(--mat-sys-title-medium);
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 12px;
+  margin: 0;
+
+  div {
+    background: var(--mat-sys-surface-container);
+    border-radius: var(--mat-sys-corner-medium);
+    padding: 12px;
+  }
+
+  dt {
+    font: var(--mat-sys-label-medium);
+    color: var(--mat-sys-on-surface-variant);
+  }
+
+  dd {
+    font: var(--mat-sys-headline-small);
+    font-variant-numeric: tabular-nums;
+    margin: 0;
+  }
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.notes {
+  flex: 1;
+  min-width: 280px;
+}
+
+.placeholder {
+  height: var(--chart-height);
+  display: grid;
+  place-items: center;
+  background: var(--mat-sys-surface-container);
+  border-radius: var(--mat-sys-corner-medium);
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.hint {
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.error {
+  color: var(--mat-sys-error);
+}

@@ -5,6 +5,7 @@ import type {
   SnapshotEvent,
   StoredSensor,
 } from "@pc-dash/shared";
+import { spawn as nodeSpawn } from "node:child_process";
 import Fastify, {
   type FastifyInstance,
   type FastifyServerOptions,
@@ -13,12 +14,16 @@ import type { AgentConfig } from "./config";
 import { openDatabase } from "./db";
 import { LhmPoller, type FetchJson } from "./lhm-poller";
 import { SampleStore } from "./sample-store";
+import { type SpawnFn, SessionRecorder } from "./session-recorder";
+import { registerSessionRoutes } from "./session-routes";
+import { SessionStore } from "./session-store";
 import { StreamHub } from "./stream-hub";
 
 export interface AppDeps {
   config: AgentConfig;
   fetchJson?: FetchJson;
   logger?: FastifyServerOptions["logger"];
+  spawn?: SpawnFn;
 }
 
 export interface App {
@@ -26,6 +31,7 @@ export interface App {
   poller: LhmPoller;
   hub: StreamHub;
   store: SampleStore;
+  recorder: SessionRecorder;
 }
 
 const MAINTENANCE_MS = 5 * 60_000;
@@ -38,7 +44,12 @@ interface HistoryQuerystring {
   step?: number;
 }
 
-export function createApp({ config, fetchJson, logger = true }: AppDeps): App {
+export function createApp({
+  config,
+  fetchJson,
+  logger = true,
+  spawn = (command, args) => nodeSpawn(command, args, { windowsHide: true }),
+}: AppDeps): App {
   const server = Fastify({ logger });
   const startedAt = Date.now();
   const hub = new StreamHub();
@@ -65,6 +76,18 @@ export function createApp({ config, fetchJson, logger = true }: AppDeps): App {
       server.log.error({ err }, "failed to store samples");
     }
   });
+
+  const sessions = new SessionStore(db);
+  sessions.closeAbandoned(Date.now());
+  const recorder = new SessionRecorder({
+    presentmonPath: config.presentmonPath,
+    store: sessions,
+    spawn,
+    log: server.log,
+    onStatus: (status) => hub.broadcast({ type: "session", ...status }),
+    onFps: (event) => hub.broadcast(event),
+  });
+  registerSessionRoutes(server, recorder, sessions);
 
   const maintain = () => {
     try {
@@ -141,16 +164,20 @@ export function createApp({ config, fetchJson, logger = true }: AppDeps): App {
       "Cache-Control": "no-cache",
       Connection: "keep-alive",
     });
-    hub.add(reply.raw, snapshot());
+    hub.add(reply.raw, snapshot(), {
+      type: "session",
+      ...recorder.current(),
+    });
     request.raw.on("close", () => hub.remove(reply.raw));
   });
 
   server.addHook("onClose", async () => {
     poller.stop();
+    if (recorder.current().state === "recording") recorder.stop();
     hub.close();
     clearInterval(maintenance);
     db.close();
   });
 
-  return { server, poller, hub, store };
+  return { server, poller, hub, store, recorder };
 }

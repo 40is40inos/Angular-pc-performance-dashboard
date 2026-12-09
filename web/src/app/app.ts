@@ -36,6 +36,7 @@ export class App {
   protected readonly nav = [
     { path: "/live", label: "Live" },
     { path: "/history", label: "History" },
+    { path: "/sessions", label: "Sessions" },
   ];
 
   private readonly handset = toSignal(

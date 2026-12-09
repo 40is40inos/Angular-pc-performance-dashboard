@@ -1,4 +1,7 @@
-import type { SensorReading, SensorType } from "@pc-dash/shared";
+import type { SensorType, StoredSensor } from "@pc-dash/shared";
+
+/** A live reading, or stored metadata (no value) when only sensor IDs are needed. */
+export type KpiSource = StoredSensor & { value?: number | null };
 
 export type KpiKey =
   | "cpuPackageTemp"
@@ -156,10 +159,10 @@ export const KPI_DEFINITIONS: readonly KpiDefinition[] = [
   },
 ];
 
-const isCpu = (r: SensorReading) =>
+const isCpu = (r: KpiSource) =>
   /^\/(intel|amd)cpu\//.test(r.id) ||
   /\b(cpu|core i\d|ryzen)\b/i.test(r.hardware);
-const isGpu = (r: SensorReading) =>
+const isGpu = (r: KpiSource) =>
   /^\/gpu/.test(r.id) || /\b(gpu|geforce|radeon|arc)\b/i.test(r.hardware);
 
 export function aggregate(
@@ -190,8 +193,8 @@ export function levelOf(
 
 function findSensors(
   def: KpiDefinition,
-  readings: readonly SensorReading[],
-): SensorReading[] {
+  readings: readonly KpiSource[],
+): KpiSource[] {
   const inScope = readings.filter(
     (r) =>
       r.type === def.type &&
@@ -211,14 +214,14 @@ function findSensors(
 }
 
 export function resolveKpis(
-  readings: readonly SensorReading[],
+  readings: readonly KpiSource[],
   thresholdOverrides: Partial<Record<KpiKey, Thresholds>> = {},
 ): Kpi[] {
   return KPI_DEFINITIONS.map((def) => {
     const sensors = findSensors(def, readings);
     const value = aggregate(
       def.aggregate,
-      sensors.map((s) => s.value),
+      sensors.map((s) => s.value ?? null),
     );
     return {
       key: def.key,

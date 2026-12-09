@@ -44,7 +44,7 @@ export interface SensorsResponse {
 }
 
 /** One SSE `message` event on `/api/stream`. */
-export type StreamEvent = SnapshotEvent;
+export type StreamEvent = SnapshotEvent | FpsEvent | SessionStateEvent;
 
 export interface SnapshotEvent {
   type: "snapshot";
@@ -71,4 +71,61 @@ export interface HistoryResponse {
   /** Bucket size actually used; may be larger than requested to cap the point count. */
   stepMs: number;
   series: HistorySeries[];
+}
+
+export interface FpsSession {
+  id: number;
+  /** Executable name, e.g. `cs2.exe`. */
+  process: string;
+  startedAt: number;
+  /** null while recording. */
+  endedAt: number | null;
+  frames: number;
+  avgFps: number | null;
+  p1Low: number | null;
+  p01Low: number | null;
+  frametimeP50: number | null;
+  frametimeP95: number | null;
+  frametimeP99: number | null;
+  tag: string;
+  notes: string;
+}
+
+export interface SessionDetail extends FpsSession {
+  /** Column arrays (compact JSON): ms since `startedAt` and frame time in ms. */
+  frameTimes: { t: number[]; ft: number[] };
+}
+
+export type RecorderState = "idle" | "recording" | "error";
+
+/** `GET /api/sessions/current` and the `session` SSE event. */
+export interface RecorderStatus {
+  state: RecorderState;
+  session: FpsSession | null;
+  /** Why the last start or recording failed, e.g. missing rights. */
+  error: string | null;
+}
+
+export interface SessionStateEvent extends RecorderStatus {
+  type: "session";
+}
+
+/** Sent once per second while recording. */
+export interface FpsEvent {
+  type: "fps";
+  sessionId: number;
+  ts: number;
+  /** Frames presented in the last second. */
+  fps: number;
+  /** Worst frame time in the last second. */
+  maxFrametimeMs: number;
+}
+
+export interface StartSessionRequest {
+  process: string;
+}
+
+export interface UpdateSessionRequest {
+  tag?: string;
+  notes?: string;
 }
