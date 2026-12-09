@@ -18,10 +18,8 @@ import { MatSelectModule } from "@angular/material/select";
 import { Router } from "@angular/router";
 import type { HistoryResponse, StoredSensor } from "@pc-dash/shared";
 import { TelemetryService } from "../../core/telemetry/telemetry.service";
-import {
-  type ChartSeries,
-  TimeSeriesChart,
-} from "../../shared/ui/time-series-chart";
+import { chartsByUnit } from "../../shared/ui/charts-by-unit";
+import { TimeSeriesChart } from "../../shared/ui/time-series-chart";
 import { historyToCsv } from "./history-csv";
 
 const SECOND = 1000;
@@ -38,15 +36,6 @@ const STEPS = [1, 5, 15, 30, 60, 300, 900, 1800, 3600].map((s) => s * SECOND);
 /** Smallest "round" bucket that keeps a series around 800 points. */
 export const pickStep = (spanMs: number) =>
   STEPS.find((s) => spanMs / s <= 800) ?? STEPS[STEPS.length - 1];
-
-const TITLES: Record<string, string> = {
-  "°C": "Temperatures",
-  MHz: "Clocks",
-  W: "Power",
-  V: "Voltages",
-  RPM: "Fans",
-  "%": "Load",
-};
 
 const sameIds = (a: readonly string[], b: readonly string[]) =>
   a.length === b.length && a.every((id, i) => id === b[i]);
@@ -153,22 +142,9 @@ export default class HistoryPage {
     return [...groups].map(([hardware, sensors]) => ({ hardware, sensors }));
   });
 
-  /** One chart per unit, so °C and MHz never share an axis. */
-  protected readonly charts = computed(() => {
-    const res = this.history.hasValue() ? this.history.value() : undefined;
-    const byUnit = new Map<string, ChartSeries[]>();
-    for (const s of res?.series ?? []) {
-      byUnit.set(s.unit, [
-        ...(byUnit.get(s.unit) ?? []),
-        { name: `${s.hardware} · ${s.name}`, data: s.points },
-      ]);
-    }
-    return [...byUnit].map(([unit, series]) => ({
-      unit,
-      title: TITLES[unit] ?? "Sensors",
-      series,
-    }));
-  });
+  protected readonly charts = computed(() =>
+    chartsByUnit(this.history.hasValue() ? this.history.value() : undefined),
+  );
 
   protected select(ids: string[]): void {
     void this.navigate({ sensors: ids.join(",") });

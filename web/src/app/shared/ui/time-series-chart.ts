@@ -5,13 +5,18 @@ import {
   computed,
   input,
 } from "@angular/core";
-import type { EChartsCoreOption } from "echarts/core";
+import type { EChartsCoreOption, EChartsType } from "echarts/core";
 import { NgxEchartsDirective } from "ngx-echarts";
 
 export interface ChartSeries {
   name: string;
   /** `[epochMs, value]` pairs; `null` leaves a gap. */
   data: readonly (readonly [number, number | null])[];
+}
+
+export interface ReferenceLine {
+  label: string;
+  value: number;
 }
 
 /**
@@ -37,6 +42,7 @@ export interface ChartSeries {
       [options]="options()"
       [merge]="data()"
       theme="dark"
+      (chartInit)="joinGroup($event)"
     ></div>
   `,
   styles: `
@@ -64,6 +70,12 @@ export class TimeSeriesChart {
   readonly series = input.required<readonly ChartSeries[]>();
   /** Adds mouse-wheel zoom and a range slider. Usage: `<app-time-series-chart zoom />`. */
   readonly zoom = input(false, { transform: booleanAttribute });
+  /** Horizontal lines, e.g. the frame time of the monitor's refresh rate. */
+  readonly referenceLines = input<readonly ReferenceLine[]>([]);
+  /** Fixed x range (epoch ms). Charts given the same range line up exactly. */
+  readonly xRange = input<readonly [number, number]>();
+  /** Charts with the same group share tooltip and zoom (ECharts `connect`). */
+  readonly group = input<string>();
 
   /** Only the names shape the layout; comparing them stops `options` from rebuilding on new data. */
   private readonly seriesNames = computed(
@@ -87,6 +99,8 @@ export class TimeSeriesChart {
   protected readonly options = computed<EChartsCoreOption>(() => {
     const unit = this.unit();
     const zoom = this.zoom();
+    const range = this.xRange();
+    const refs = this.referenceLines();
     return {
       backgroundColor: "transparent",
       animation: false,
@@ -97,16 +111,26 @@ export class TimeSeriesChart {
         valueFormatter: (v: unknown) =>
           typeof v === "number" ? `${formatValue(v)} ${unit}` : "—",
       },
-      xAxis: { type: "time" },
+      xAxis: { type: "time", min: range?.[0], max: range?.[1] },
       dataZoom: zoom
         ? [{ type: "inside" }, { type: "slider", height: 20, bottom: 8 }]
         : [],
       yAxis: { type: "value", scale: true },
-      series: this.seriesNames().map((name) => ({
+      series: this.seriesNames().map((name, i) => ({
         name,
         type: "line",
         showSymbol: false,
         sampling: "lttb",
+        // Reference lines hang off the first series so they render once.
+        markLine:
+          i === 0 && refs.length
+            ? {
+                symbol: "none",
+                silent: true,
+                label: { formatter: "{b}", position: "insideEndTop" },
+                data: refs.map((r) => ({ name: r.label, yAxis: r.value })),
+              }
+            : undefined,
       })),
     };
   });
@@ -114,6 +138,15 @@ export class TimeSeriesChart {
   protected readonly data = computed<EChartsCoreOption>(() => ({
     series: this.series().map((s) => ({ data: s.data })),
   }));
+
+  protected async joinGroup(chart: EChartsType): Promise<void> {
+    const group = this.group();
+    if (!group) return;
+    chart.group = group;
+    // Same lazy module the ngx-echarts provider loads, so this adds no download.
+    const { echarts } = await import("../../core/charts/echarts");
+    echarts.connect(group);
+  }
 }
 
 const formatValue = (v: number | null) =>
