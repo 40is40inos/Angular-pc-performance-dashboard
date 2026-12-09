@@ -48,3 +48,10 @@ h2 {
   text-align: end;
   font-variant-numeric: tabular-nums;
 }
+
+.list-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}

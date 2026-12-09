@@ -171,3 +171,46 @@ Autonomous build log. One section per phase: plan, what was done, check results,
 - Real PresentMon capture untested; the access-denied text match (`access denied|elevat|administrator|performance log users`) is a guess from the docs. Replace `fixtures/presentmon-sample*.synthetic.csv` with a real capture and try one recording.
 - The detail page of a session that is still recording does not update live (reload shows new frames).
 - Very long sessions (hours at 300 FPS) send millions of frames to the detail page; fine for minutes, would need server-side downsampling for hours.
+
+## Phase 5: Compare and Settings
+
+### Plan
+
+- `shared`: `Settings` type (`pinnedTiles` order, `thresholds` per KPI, `pollMs`, `retentionDays`, `refreshHz`) + limits used by both the agent schema and the web form.
+- `agent`: `settings` table (one JSON row), `SettingsStore` (stored values over defaults from env config), `GET/PUT /api/settings` (JSON-schema validated). PUT applies the poll interval to the poller and the retention to the next maintenance run, no restart.
+- `web`: `core/settings/SettingsService` (app-wide `httpResource`, falls back to defaults when the agent is down). Live page shows pinned tiles in the saved order with the saved thresholds; session detail uses `refreshHz`.
+- `web`: `features/settings/`: Signal Forms on a `linkedSignal` copy of the settings (number limits, warn < crit), tile list with CDK drag and drop + "show" checkboxes, Save / Reset to defaults.
+- `web`: `features/compare/` at `/compare?a=&b=`: two session pickers, stats table with deltas (green = better), overlaid frame-time percentile curves, average temps/clocks/power per session from `/api/history`. Links from the Sessions list and session detail.
+- Demo: settings saved in `localStorage`; compare works on the demo sessions.
+- Optional extras (notifications, PWA): skipped unless time is left; not needed for the core.
+
+### Done
+
+- Shared: `Settings`, `SETTINGS_LIMITS`, `DEFAULT_SETTINGS` (one source for the agent schema, the form limits and the demo).
+- Agent: `settings` table + `SettingsStore` (stored values over env defaults; a corrupt row falls back to defaults), `GET/PUT /api/settings` with JSON-schema limits and a warn < crit check. PUT applies the poll interval at once and runs retention maintenance right away.
+- Web: `SettingsService` (loads when the stream is up, reloads after reconnect, defaults otherwise). Live page shows pinned tiles in the saved order with saved thresholds. Session detail draws the line at the saved refresh rate.
+- Web: Settings page: tile order by drag and drop or ↑/↓ buttons, show/hide checkboxes, thresholds (warn/crit per KPI, crit must be above warn), poll interval, retention, refresh rate; Save / Reset to defaults.
+- Web: Compare page `/compare?a=&b=`: two pickers, stats table with B − A and % (green better, red worse, < 0.5 % neutral), frame-time percentile curves (zoomed on the 80–100 tail), average temps/clocks/power per session. Links: "Compare the last two" on Sessions, "Compare with…" on a session.
+- Demo: settings saved in `localStorage`; demo history now depends on absolute time, so two sessions get different hardware averages.
+
+### Checks
+
+- `npm run lint` ✅ · `npm run typecheck` ✅ · `npm test` ✅ (shared 39 + 2 skipped, agent 28, web 56) · `npm run build` ✅ (initial 136 kB gzip; Settings chunk 21 kB gzip, Compare 3 kB)
+- Manual (browser, real agent): saving a 2000 ms poll interval reaches the agent's `GET /api/settings`.
+- Manual (browser, demo): reorder by arrows and drag, hide a tile, save → Live follows; crit ≤ warn shows "Must be above warn." and blocks Save; reload keeps settings; Compare the last two shows deltas, curves and averages.
+
+### Decisions
+
+- Thresholds per KPI tile, not per raw sensor. Reason: tiles are what gets colored; ~150 raw sensors would make an unusable form.
+- Only values that differ from the built-in defaults are stored (`pinnedTiles: null` = default set and order). Reason: later changes to defaults still reach users who never touched them.
+- Settings load is keyed on the stream being up (request `undefined` while down). Reason: reloads after the agent restarts without an `effect`.
+- Settings form edits a `linkedSignal` copy. Reason: nothing changes until Save, and the copy resets to the saved values after Save.
+- `@for` over Signal Forms arrays tracks the field object, not a value read from it. Reason: after Save the model is replaced and reading an orphaned field throws NG01904 (found in the browser).
+- ↑/↓ buttons next to drag handles. Reason: CDK drag and drop has no keyboard support.
+- Compare averages use the mean of equal-width history buckets for each session window. Reason: exact enough for "did the undervolt lower the temperature"; no new agent route.
+- Compare is in the side nav (PLAN lists Live, History, Sessions, Settings). Reason: it is a page of its own and was otherwise only reachable from Sessions.
+- Optional extras (threshold notifications, PWA) skipped. Reason: PLAN marks them optional; Phase 6 (demo deploy, README) matters more for the portfolio.
+
+### Open issues
+
+- Unsaved edits on the Settings page are replaced if the settings reload (agent reconnects) while editing.

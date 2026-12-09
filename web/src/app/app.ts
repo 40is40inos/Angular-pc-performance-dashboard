@@ -37,6 +37,8 @@ export class App {
     { path: "/live", label: "Live" },
     { path: "/history", label: "History" },
     { path: "/sessions", label: "Sessions" },
+    { path: "/compare", label: "Compare" },
+    { path: "/settings", label: "Settings" },
   ];
 
   private readonly handset = toSignal(
