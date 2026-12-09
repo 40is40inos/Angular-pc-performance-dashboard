@@ -131,3 +131,11 @@ Autonomous build log. One section per phase: plan, what was done, check results,
 ### Open issues
 
 - Disk use: ~150 sensors × 1 row/s ≈ 13 M raw rows/day (~250–400 MB with the PK index) before rollup. Fine for a gaming PC; a sensor allowlist would cut it if needed.
+
+## Phase 4: FPS sessions
+
+### Plan
+
+- `shared`: `presentmon.ts` (streaming CSV parser; columns read from the header; frame time = `FrameTime` (early 2.x) or `MsBetweenPresents` (1.x and current 2.x); `NA` rows skipped), `fps-stats.ts` (avg FPS = frames / duration; 1% / 0.1% low = 1000 / p99 / p99.9 frame time; p50/p95/p99; histogram). Tests first against both fixtures. Session/FPS types + new SSE events.
+- `agent`: `presentmon-runner.ts` (spawn with `--process_name X --output_stdout --session_name pcdash --stop_existing_session --terminate_on_proc_exit --no_console_stats`; access-denied / missing-exe detection; never throws), `session-recorder.ts` (one session at a time, frames buffered and written per second, live FPS event each second, stats on stop from the dominant swap chain), tables `fps_sessions` + `frames`. Routes: `POST /api/sessions/start|stop`, `GET /api/sessions`, `GET /api/sessions/current`, `GET /api/sessions/:id`, `PATCH /api/sessions/:id` (tag, notes). Spawn is injected so tests use a fake child process fed from the fixtures.
+- `web`: `features/sessions/`: list page (start/stop form, live FPS, clear error for missing rights, table), detail page at `/sessions/:id` (route param as `input()`): `FrameTimeChart` (165 Hz reference line), `FpsHistogram`, temps/clocks/power for the same window, all on one synced x-axis (ECharts group), heavy charts in `@defer (on viewport)`. Demo interceptor serves two sessions built from the two PresentMon fixtures.

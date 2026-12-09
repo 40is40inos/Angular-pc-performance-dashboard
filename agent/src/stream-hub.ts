@@ -27,10 +27,11 @@ export class StreamHub {
     return this.clients.size;
   }
 
-  add(client: SseClient, initial?: StreamEvent): void {
+  /** Registers a client and sends it the current state, so it doesn't wait for the next poll. */
+  add(client: SseClient, ...initial: StreamEvent[]): void {
     this.clients.add(client);
     client.write("retry: 2000\n\n");
-    if (initial) client.write(format(initial));
+    for (const event of initial) client.write(format(event));
   }
 
   remove(client: SseClient): void {
