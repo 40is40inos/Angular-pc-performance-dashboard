@@ -1,6 +1,6 @@
 /** One presented frame from PresentMon. */
 export interface Frame {
-  /** Milliseconds since the first frame of the capture (running sum of frame times). */
+  /** Milliseconds since the first frame of this swap chain (running sum of its frame times). */
   tMs: number;
   frametimeMs: number;
   swapChain: string;
@@ -22,7 +22,8 @@ export class PresentMonParser {
     swapChain: number;
     app: number;
   } | null = null;
-  private tMs = 0;
+  /** Running time per swap chain, so an overlay's frames don't stretch the game's timeline. */
+  private readonly tMs = new Map<string, number>();
 
   push(chunk: string): Frame[] {
     this.buffer += chunk;
@@ -52,11 +53,13 @@ export class PresentMonParser {
       if (cells.length <= frametime) continue;
       const ft = Number(cells[frametime]);
       if (!Number.isFinite(ft) || ft <= 0) continue; // "NA", junk, or a bogus first frame
-      this.tMs += ft;
+      const chain = cells[swapChain] ?? "";
+      const t = (this.tMs.get(chain) ?? 0) + ft;
+      this.tMs.set(chain, t);
       frames.push({
-        tMs: this.tMs,
+        tMs: t,
         frametimeMs: ft,
-        swapChain: cells[swapChain] ?? "",
+        swapChain: chain,
         process: cells[app] ?? "",
       });
     }
