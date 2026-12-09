@@ -1,4 +1,5 @@
 import {
+  PROCESS_NAME,
   computeFpsStats,
   type FpsEvent,
   type FpsSession,
@@ -50,7 +51,6 @@ export const ELEVATION_MESSAGE =
 
 const ACCESS_DENIED =
   /access.?denied|elevat|administrator|performance log users/i;
-export const PROCESS_NAME = /^[\w .()-]{1,64}\.exe$/i;
 
 /**
  * Runs one PresentMon capture at a time: spawns it, parses stdout as it streams, stores frames

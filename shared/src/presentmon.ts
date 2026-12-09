@@ -7,6 +7,9 @@ export interface Frame {
   process: string;
 }
 
+/** A game executable name the recorder accepts, e.g. `cs2.exe`. Shared by the agent and the start form. */
+export const PROCESS_NAME = /^[\w .()-]{1,64}\.exe$/i;
+
 /** Frame time column by PresentMon version: early 2.x, then 1.x and current 2.x. */
 const FRAMETIME_COLUMNS = ["FrameTime", "MsBetweenPresents"];
 
