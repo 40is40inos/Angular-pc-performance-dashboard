@@ -1,0 +1,105 @@
+:host {
+  display: grid;
+  gap: 16px;
+  max-width: 880px;
+}
+
+h1 {
+  font: var(--mat-sys-headline-small);
+  margin: 0;
+}
+
+h2 {
+  font: var(--mat-sys-title-medium);
+  margin: 0;
+}
+
+form {
+  display: grid;
+  gap: 24px;
+}
+
+section {
+  display: grid;
+  gap: 8px;
+}
+
+.hint {
+  color: var(--mat-sys-on-surface-variant);
+  margin: 0;
+}
+
+.tiles {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 4px;
+}
+
+.tile {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 8px;
+  background: var(--mat-sys-surface-container);
+  border-radius: var(--mat-sys-corner-small);
+}
+
+.handle {
+  cursor: grab;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.spacer {
+  flex: 1;
+}
+
+.cdk-drag-preview {
+  box-shadow: var(--mat-sys-level3);
+}
+
+.cdk-drag-placeholder {
+  opacity: 0.3;
+}
+
+.thresholds {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 12px;
+}
+
+fieldset {
+  min-width: 0; // fieldsets default to min-content and would overflow the grid
+  display: flex;
+  gap: 8px;
+  border: 1px solid var(--mat-sys-outline-variant);
+  border-radius: var(--mat-sys-corner-medium);
+  padding: 8px 12px 12px;
+
+  mat-form-field {
+    flex: 1;
+    min-width: 0;
+  }
+}
+
+legend {
+  font: var(--mat-sys-label-large);
+  padding: 0 4px;
+}
+
+.numbers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.error {
+  color: var(--mat-sys-error);
+}

@@ -1,0 +1,169 @@
+<h1>Settings</h1>
+
+@if (!loaded()) {
+  <p class="hint" role="status">
+    Not connected to the agent: showing defaults. Saving needs the agent.
+  </p>
+}
+
+<form [formRoot]="settingsForm">
+  <section aria-labelledby="tiles-title">
+    <h2 id="tiles-title">Live tiles</h2>
+    <p class="hint">
+      Drag to reorder (or use the arrows), untick to hide. {{ shownCount() }}
+      shown.
+    </p>
+    <!-- Track by the field itself: after Save the model is replaced and old fields become orphans. -->
+    <ol class="tiles" cdkDropList (cdkDropListDropped)="drop($event)">
+      @for (
+        tile of settingsForm.tiles;
+        track tile;
+        let i = $index, last = $last
+      ) {
+        <li class="tile" cdkDrag>
+          <span class="handle" cdkDragHandle aria-hidden="true">⠿</span>
+          <mat-checkbox [formField]="tile.shown">{{
+            tile().value().label
+          }}</mat-checkbox>
+          <span class="spacer"></span>
+          <button
+            matIconButton
+            type="button"
+            [disabled]="i === 0"
+            [attr.aria-label]="'Move ' + tile().value().label + ' up'"
+            (click)="move(i, i - 1)"
+          >
+            ↑
+          </button>
+          <button
+            matIconButton
+            type="button"
+            [disabled]="last"
+            [attr.aria-label]="'Move ' + tile().value().label + ' down'"
+            (click)="move(i, i + 1)"
+          >
+            ↓
+          </button>
+        </li>
+      }
+    </ol>
+  </section>
+
+  <section aria-labelledby="thresholds-title">
+    <h2 id="thresholds-title">Thresholds</h2>
+    <p class="hint">Tiles turn amber at warn and red at crit.</p>
+    <div class="thresholds">
+      @for (row of settingsForm.thresholds; track row) {
+        <fieldset>
+          <legend>{{ row().value().label }}</legend>
+          <mat-form-field subscriptSizing="dynamic">
+            <mat-label>Warn ({{ row().value().unit }})</mat-label>
+            <input
+              matInput
+              type="number"
+              [formField]="row.warn"
+              appFieldErrors
+            />
+            @for (e of row.warn().errors(); track e.kind) {
+              <mat-error>{{ e.message || "Required." }}</mat-error>
+            }
+          </mat-form-field>
+          <mat-form-field subscriptSizing="dynamic">
+            <mat-label>Crit ({{ row().value().unit }})</mat-label>
+            <input
+              matInput
+              type="number"
+              [formField]="row.crit"
+              appFieldErrors
+            />
+            @for (e of row.crit().errors(); track e.kind) {
+              <mat-error>{{ e.message || "Required." }}</mat-error>
+            }
+          </mat-form-field>
+        </fieldset>
+      }
+    </div>
+  </section>
+
+  <section aria-labelledby="agent-title">
+    <h2 id="agent-title">Agent and display</h2>
+    <div class="numbers">
+      <mat-form-field subscriptSizing="dynamic">
+        <mat-label>Poll interval (ms)</mat-label>
+        <input
+          matInput
+          type="number"
+          [formField]="settingsForm.pollMs"
+          appFieldErrors
+        />
+        <mat-hint>{{ limits.pollMs.min }}–{{ limits.pollMs.max }}</mat-hint>
+        @if (settingsForm.pollMs().invalid()) {
+          <mat-error
+            >{{ limits.pollMs.min }}–{{ limits.pollMs.max }} ms.</mat-error
+          >
+        }
+      </mat-form-field>
+      <mat-form-field subscriptSizing="dynamic">
+        <mat-label>History retention (days)</mat-label>
+        <input
+          matInput
+          type="number"
+          [formField]="settingsForm.retentionDays"
+          appFieldErrors
+        />
+        <mat-hint
+          >{{ limits.retentionDays.min }}–{{
+            limits.retentionDays.max
+          }}</mat-hint
+        >
+        @if (settingsForm.retentionDays().invalid()) {
+          <mat-error
+            >{{ limits.retentionDays.min }}–{{
+              limits.retentionDays.max
+            }}
+            days.</mat-error
+          >
+        }
+      </mat-form-field>
+      <mat-form-field subscriptSizing="dynamic">
+        <mat-label>Monitor refresh rate (Hz)</mat-label>
+        <input
+          matInput
+          type="number"
+          [formField]="settingsForm.refreshHz"
+          appFieldErrors
+        />
+        <mat-hint>Frame-time reference line</mat-hint>
+        @if (settingsForm.refreshHz().invalid()) {
+          <mat-error
+            >{{ limits.refreshHz.min }}–{{
+              limits.refreshHz.max
+            }}
+            Hz.</mat-error
+          >
+        }
+      </mat-form-field>
+    </div>
+  </section>
+
+  <div class="actions">
+    <button
+      matButton="filled"
+      type="submit"
+      [disabled]="settingsForm().submitting()"
+    >
+      Save
+    </button>
+    <button matButton type="button" (click)="resetToDefaults()">
+      Reset to defaults
+    </button>
+    <span role="status">
+      @if (saved()) {
+        Saved.
+      }
+    </span>
+  </div>
+  @if (saveError()) {
+    <p class="error" role="alert">{{ saveError() }}</p>
+  }
+</form>
