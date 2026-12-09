@@ -1,0 +1,51 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+}
+
+mat-toolbar {
+  gap: 12px;
+  border-bottom: 1px solid var(--mat-sys-outline-variant);
+}
+
+.brand {
+  font: var(--mat-sys-title-large);
+}
+
+.demo-badge {
+  font: var(--mat-sys-label-medium);
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--mat-sys-tertiary-container);
+  color: var(--mat-sys-on-tertiary-container);
+}
+
+.spacer {
+  flex: 1;
+}
+
+mat-sidenav-container {
+  flex: 1;
+}
+
+mat-sidenav {
+  width: 200px;
+}
+
+main {
+  padding: 16px;
+  outline: none;
+}
+
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  z-index: 10;
+  &:focus {
+    left: 8px;
+    top: 8px;
+    padding: 8px;
+    background: var(--mat-sys-surface);
+  }
+}
