@@ -25,6 +25,29 @@ const SCHEMA = `
     value REAL NOT NULL,
     PRIMARY KEY (sensor, ts)
   ) WITHOUT ROWID;
+  CREATE TABLE IF NOT EXISTS fps_sessions (
+    id INTEGER PRIMARY KEY,
+    process TEXT NOT NULL,
+    started_at INTEGER NOT NULL,
+    ended_at INTEGER,
+    frames INTEGER NOT NULL DEFAULT 0,
+    avg_fps REAL,
+    p1_low REAL,
+    p01_low REAL,
+    frametime_p50 REAL,
+    p95 REAL,
+    p99 REAL,
+    notes TEXT NOT NULL DEFAULT '',
+    tag TEXT NOT NULL DEFAULT ''
+  );
+  -- t_ms is relative to the session's first frame. swap_chain is a per-session index.
+  CREATE TABLE IF NOT EXISTS frames (
+    session_id INTEGER NOT NULL REFERENCES fps_sessions(id),
+    swap_chain INTEGER NOT NULL,
+    t_ms REAL NOT NULL,
+    frametime_ms REAL NOT NULL
+  );
+  CREATE INDEX IF NOT EXISTS frames_by_session ON frames (session_id, t_ms);
 `;
 
 /** Opens (and creates) the agent database. Use ":memory:" in tests. */
