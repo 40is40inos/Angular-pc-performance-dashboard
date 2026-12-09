@@ -204,7 +204,8 @@ export default class HistoryPage {
     link.href = url;
     link.download = `history-${new Date().toISOString().slice(0, 19).replaceAll(":", "-")}.csv`;
     link.click();
-    URL.revokeObjectURL(url);
+    // Revoke after the click has been handled; revoking synchronously can cancel the download.
+    setTimeout(() => URL.revokeObjectURL(url));
   }
 
   private navigate(queryParams: Record<string, string | number | null>) {
