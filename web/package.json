@@ -9,8 +9,11 @@
     "start": "ng serve",
     "prebuild": "node scripts/copy-demo-data.mjs",
     "build": "ng build",
-    "typecheck": "ngc -p tsconfig.app.json --noEmit && tsc -p tsconfig.spec.json --noEmit",
-    "test": "ng test --watch=false"
+    "build:demo": "npm run prebuild && ng build -c production,demo",
+    "typecheck": "ngc -p tsconfig.app.json --noEmit && tsc -p tsconfig.spec.json --noEmit && tsc -p e2e/tsconfig.json --noEmit",
+    "test": "ng test --watch=false",
+    "e2e": "playwright test --project=e2e",
+    "screenshots": "playwright test --project=screenshots"
   },
   "dependencies": {
     "@angular/cdk": "~22.3.0",
@@ -31,6 +34,7 @@
     "@angular/build": "~22.3.0",
     "@angular/cli": "~22.3.0",
     "@angular/compiler-cli": "~22.3.0",
+    "@playwright/test": "^1.65.2",
     "jsdom": "^31.0.1"
   }
 }
