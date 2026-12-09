@@ -27,3 +27,27 @@ Autonomous build log. One section per phase: plan, what was done, check results,
 - `shared/src`: `types.ts` (SensorReading, SensorType, AgentStatus, StreamEvent, HealthResponse), `lhm.ts` (`parseLhmValue`, `flattenLhm`) + tests first against the fixture.
 - `agent/src`: `config.ts` (env), `lhm-poller.ts` (poll loop, stale + exponential backoff, never throws), `stream-hub.ts` (SSE clients, heartbeat, cleanup on close), `server.ts` (Fastify app factory, `/api/health`, `/api/sensors`, `/api/stream`), `main.ts` (binds `127.0.0.1:8090`).
 - Tests: parser (fixture, comma/dot decimals, missing values, fallback IDs), poller (backoff + stale using a fake fetch), routes via `app.inject`.
+
+### Done
+
+- npm workspaces (`shared`, `agent`), TypeScript 6.0 (Angular 22 requires `>=6.0 <6.1`), ESLint flat config (typescript-eslint strict + stylistic), Prettier defaults, GitHub Actions CI.
+- `shared`: API types, `parseLhmValue` (any locale, last separator = decimal), `flattenLhm` (SensorId when present, otherwise `/hardware/group/name` slug path; type from `Type` or group name).
+- `agent`: `LhmPoller` (1 s poll, 2 s timeout, stale + backoff `interval × 2^failures` capped at 30 s, never throws), `StreamHub` (SSE fan-out, 15 s heartbeat, `retry: 2000`), Fastify routes `/api/health`, `/api/sensors`, `/api/stream`, bound to `127.0.0.1:8090`.
+- Dev helper `npm run fake-lhm -w agent`: serves the fixture on :8085 with jitter, so the agent can run without LHM.
+
+### Checks
+
+- `npm run lint` ✅ · `npm run typecheck` ✅ · `npm test` ✅ (shared 24 passed + 1 skipped until the real fixture exists; agent 6 passed) · `npm run build` ✅
+- Manual: built agent with no LHM → `/api/health` reports `stale`, no crash; with fake LHM → `live`, 100 sensors.
+
+### Decisions
+
+- `SensorType` adds `other` to the plan's 7 types (control %, throughput, current). Reason: keep every LHM sensor visible without pretending it's a known type.
+- Missing values stay as readings with `value: null`; unit falls back to a default per type. Reason: the UI can show "—" instead of the sensor vanishing.
+- Snapshot events are sent on every poll, including stale ones, carrying the last known readings. Reason: the UI learns about `stale` from the same stream.
+- Health/sensors return 200 even when stale (status is in the body). Reason: the agent itself is healthy; LHM is the dependency that's down.
+- No `/api/sensors` schema validation: output only, typed by `shared`.
+
+### Open issues
+
+- Real LHM sensor naming for the 14600KF is unverified (synthetic uses `P-Core #n` / `E-Core #n`).
