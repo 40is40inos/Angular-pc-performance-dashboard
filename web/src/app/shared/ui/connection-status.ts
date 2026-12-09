@@ -18,10 +18,11 @@ const LABELS = {
 @Component({
   selector: "app-connection-status",
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { role: "status", "[class]": "connection()" },
+  host: { "[class]": "connection()" },
   template: `
     <span class="dot" aria-hidden="true"></span>
-    <span>{{ label() }}</span>
+    <!-- Only the state is a live region; the ticking age would be announced every second. -->
+    <span role="status">{{ label() }}</span>
     @if (age(); as age) {
       <span class="age">· updated {{ age }}</span>
     }
