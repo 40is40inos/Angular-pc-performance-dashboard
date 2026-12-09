@@ -1,4 +1,7 @@
-<a class="back" routerLink="/sessions">← Sessions</a>
+<nav class="links" aria-label="Session">
+  <a routerLink="/sessions">← Sessions</a>
+  <a routerLink="/compare" [queryParams]="{ a: id() }">Compare with…</a>
+</nav>
 
 @if (session.isLoading() && !detail()) {
   <mat-progress-bar mode="indeterminate" aria-label="Loading session" />
@@ -72,7 +75,7 @@
     unit="ms"
     zoom
     [series]="frameTimes()"
-    [referenceLines]="refLines"
+    [referenceLines]="refLines()"
     [xRange]="window()"
     [group]="group()"
   />
