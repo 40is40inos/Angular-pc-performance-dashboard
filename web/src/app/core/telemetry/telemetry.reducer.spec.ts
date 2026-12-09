@@ -79,6 +79,31 @@ describe("telemetryReducer", () => {
     expect(connectionOf(state)).toBe("live");
   });
 
+  it("tracks the recorder and the latest live FPS, and clears FPS when recording ends", () => {
+    let state = telemetryReducer(initialTelemetryState, {
+      type: "session",
+      state: "recording",
+      session: null,
+      error: null,
+    });
+    expect(state.recorder?.state).toBe("recording");
+    state = telemetryReducer(state, {
+      type: "fps",
+      sessionId: 1,
+      ts: 1,
+      fps: 240,
+      maxFrametimeMs: 6,
+    });
+    expect(state.fps?.fps).toBe(240);
+    state = telemetryReducer(state, {
+      type: "session",
+      state: "idle",
+      session: null,
+      error: null,
+    });
+    expect(state.fps).toBeNull();
+  });
+
   it("returns a new state object on every change (signals compare by reference)", () => {
     const a = telemetryReducer(initialTelemetryState, snapshot(1000, 50));
     const b = telemetryReducer(a, snapshot(2000, 51));

@@ -39,7 +39,8 @@ export class SseTelemetrySource extends TelemetrySource {
         arm();
         try {
           const event = JSON.parse(message.data) as SourceEvent;
-          if (event.type === "snapshot") subscriber.next(event);
+          if (["snapshot", "fps", "session"].includes(event.type))
+            subscriber.next(event);
         } catch {
           // Ignore a malformed event rather than killing the stream.
         }
