@@ -95,3 +95,39 @@ Autonomous build log. One section per phase: plan, what was done, check results,
 ### Open issues
 
 - KPI patterns are verified only against synthetic names; check the Live page with the real capture.
+
+## Phase 3: Persistence and History
+
+### Plan
+
+- `agent/src/db.ts`: `node:sqlite` (WAL), tables `sensors` (integer key ↔ sensor id + metadata), `samples` and `samples_1m` (`(sensor, ts, value)`, `WITHOUT ROWID`, PK `(sensor, ts)`).
+- `agent/src/sample-store.ts` (tests first, in-memory DB): `write(readings)` in one transaction per poll; `maintain(now)` rolls raw rows older than 24 h into 1-minute averages and deletes 1-minute rows past retention (7 d); `history({ids, from, to, step})` aggregates both tables into `step` buckets; `sensors()`.
+- Routes: `GET /api/history?sensors=a,b&from&to&step` (JSON-schema validated, step raised so a series has ≤ 2000 points), `GET /api/history/sensors`. Types in `shared`.
+- Web:
+  - `features/history/history-page.ts`: query params (`sensors`, `range`, `from`, `to`) bound to `input()`s with `withComponentInputBinding`; `httpResource` for sensors and history; one zoomable chart per unit; range presets + custom date range; CSV export (`history-csv.ts`, tested).
+  - Demo: `demoApiInterceptor` answers `/api/history*` from the fixture so History works without the agent; fixture loading moves to a shared `DemoData` service.
+
+### Done
+
+- Agent: `node:sqlite` store (`db.ts`, `sample-store.ts`), writes each fresh live poll in one transaction, maintenance every 5 min (raw > 24 h → 1-minute averages; 1-minute rows > 7 d deleted). `GET /api/history` (JSON-schema validated, ≤ 20 sensors, ≤ 2000 points per series), `GET /api/history/sensors`. Config: `DB_PATH`, `RAW_HOURS`, `RETENTION_DAYS`.
+- Web: History page (`features/history/`): sensor picker grouped by hardware, presets 1h/6h/24h/7d + custom date range, one zoomable chart per unit, Refresh, CSV export. URL holds all state.
+- Demo: `demoApiInterceptor` answers `/api/history*` from the fixture; `DemoData` loads fixtures once (via `HttpBackend`, so no interceptor recursion).
+
+### Checks
+
+- `npm run lint` ✅ · `npm run typecheck` ✅ · `npm test` ✅ (shared 24 + 1 skipped, agent 18, web 35) · `npm run build` ✅ (initial 124 kB gzip; History chunk 57 kB gzip)
+- Manual (browser): demo History for 1h/24h; real agent + SQLite after 20 s of polling; custom date range picks a day and lands in the URL.
+
+### Decisions
+
+- Retention interpretation: raw rows live 24 h, then become 1-minute averages; 1-minute rows are deleted after 7 d (`RETENTION_DAYS`). Reason: PLAN says "downsample after 24 h; delete after 7 days"; keeping raw _and_ minute rows for 7 days would store everything twice.
+- History buckets are averages only (no min/max band). Reason: enough for the chart and CSV; can be added later.
+- Sensor list for the picker comes from the DB (`/api/history/sensors`), not the live snapshot. Reason: History must work when LHM is down.
+- Default selection (CPU package + GPU temp) uses a `computed` with a custom `equal`. Reason: it derives from KPIs that recompute every second; without `equal`, `httpResource` would refetch every second.
+- `provideNativeDateAdapter()` is a component provider of the History page. Reason: keeps it in the lazy chunk.
+- Demo history stretches the live wave (one bucket = 0.3 s of it). Reason: sampling the 9 s wave every 5 min aliased into noise.
+- Date inputs use `(dateChange)` events, not a form: two values and no validation. Signal Forms come in Phase 5 (Settings), where there is real validation.
+
+### Open issues
+
+- Disk use: ~150 sensors × 1 row/s ≈ 13 M raw rows/day (~250–400 MB with the PK index) before rollup. Fine for a gaming PC; a sensor allowlist would cut it if needed.

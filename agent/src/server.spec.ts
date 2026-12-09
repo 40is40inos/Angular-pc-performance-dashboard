@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import type {
   HealthResponse,
+  HistoryResponse,
   SensorsResponse,
   SnapshotEvent,
 } from "@pc-dash/shared";
@@ -16,6 +17,8 @@ const tree: unknown = JSON.parse(
   ),
 );
 
+const testConfig = { ...loadConfig({}), dbPath: ":memory:" };
+
 let app: App | undefined;
 afterEach(() => app?.server.close());
 
@@ -23,7 +26,7 @@ describe("agent routes", () => {
   it("reports stale health before LHM answers, live after", async () => {
     let up = false;
     app = createApp({
-      config: loadConfig({}),
+      config: testConfig,
       logger: false,
       fetchJson: async () => {
         if (!up) throw new Error("down");
@@ -56,7 +59,7 @@ describe("agent routes", () => {
 
   it("streams snapshots over SSE", async () => {
     app = createApp({
-      config: loadConfig({}),
+      config: testConfig,
       logger: false,
       fetchJson: async () => tree,
     });
@@ -79,6 +82,48 @@ describe("agent routes", () => {
       (JSON.parse(data.slice(6)) as SnapshotEvent).readings.length,
     ).toBeGreaterThan(50);
     controller.abort();
+  });
+});
+
+describe("history routes", () => {
+  it("stores live polls and serves them back", async () => {
+    let now = 1_000_000;
+    app = createApp({
+      config: testConfig,
+      logger: false,
+      fetchJson: async () => tree,
+    });
+    for (let i = 0; i < 3; i++, now += 1000) {
+      const event = await app.poller.pollOnce();
+      // pollOnce stamps Date.now(); force distinct timestamps for the test.
+      app.store.write(event.readings.map((r) => ({ ...r, ts: now })));
+    }
+    const sensors = (await app.server.inject("/api/history/sensors")).json<
+      { id: string }[]
+    >();
+    expect(sensors.length).toBeGreaterThan(50);
+
+    const res = await app.server.inject(
+      "/api/history?sensors=/intelcpu/0/temperature/0&from=0&to=2000000&step=1000",
+    );
+    expect(res.statusCode).toBe(200);
+    const body = res.json<HistoryResponse>();
+    expect(body.series[0]).toMatchObject({ name: "CPU Package", unit: "°C" });
+    expect(body.series[0].points.length).toBeGreaterThanOrEqual(3);
+  });
+
+  it.each([
+    ["missing params", "/api/history"],
+    ["bad numbers", "/api/history?sensors=a&from=x&to=1"],
+    ["to before from", "/api/history?sensors=a&from=10&to=5"],
+    ["step too small", "/api/history?sensors=a&from=0&to=5&step=10"],
+    [
+      "too many sensors",
+      `/api/history?sensors=${Array.from({ length: 21 }, (_, i) => i).join(",")}&from=0&to=5`,
+    ],
+  ])("rejects %s with 400", async (_name, url) => {
+    app = createApp({ config: testConfig, logger: false });
+    expect((await app.server.inject(url)).statusCode).toBe(400);
   });
 });
 

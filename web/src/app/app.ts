@@ -33,7 +33,10 @@ import { ConnectionStatus } from "./shared/ui/connection-status";
 })
 export class App {
   protected readonly demo = inject(DEMO_MODE);
-  protected readonly nav = [{ path: "/live", label: "Live" }];
+  protected readonly nav = [
+    { path: "/live", label: "Live" },
+    { path: "/history", label: "History" },
+  ];
 
   private readonly handset = toSignal(
     inject(BreakpointObserver)
