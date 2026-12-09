@@ -21,7 +21,11 @@ import type {
   StoredSensor,
 } from "@pc-dash/shared";
 import { errorMessage, SessionsApi } from "../../core/sessions/sessions-api";
-import { type KpiKey, resolveKpis } from "../../core/telemetry/kpis";
+import {
+  contextRequest,
+  contextSensorIds,
+} from "../../core/sessions/session-context";
+import { SettingsService } from "../../core/settings/settings.service";
 import { chartsByUnit } from "../../shared/ui/charts-by-unit";
 import { FpsHistogram } from "../../shared/ui/fps-histogram";
 import {
@@ -31,19 +35,6 @@ import {
 } from "../../shared/ui/time-series-chart";
 import { MatInputSignalErrors } from "../../shared/ui/mat-input-signal-errors";
 import { formatDuration, formatStat } from "./format";
-
-// shortcut: fixed refresh rate for the reference line, becomes a setting in Phase 5.
-const REFRESH_HZ = 165;
-
-/** Hardware context shown under the frame times. */
-const CONTEXT_KPIS: readonly KpiKey[] = [
-  "cpuPackageTemp",
-  "gpuTemp",
-  "pCoreClock",
-  "gpuClock",
-  "cpuPackagePower",
-  "gpuPower",
-];
 
 /**
  * One session: stats, frame times, FPS distribution and what the hardware did meanwhile.
@@ -82,9 +73,11 @@ export default class SessionDetailPage {
   );
 
   protected readonly group = computed(() => `session-${this.id()}`);
-  protected readonly refLines: readonly ReferenceLine[] = [
-    { label: `${REFRESH_HZ} Hz`, value: 1000 / REFRESH_HZ },
-  ];
+  private readonly settings = inject(SettingsService).settings;
+  protected readonly refLines = computed((): ReferenceLine[] => {
+    const hz = this.settings().refreshHz;
+    return [{ label: `${hz} Hz`, value: 1000 / hz }];
+  });
 
   /**
    * [start, end] in epoch ms. A session still recording ends at its last frame.
@@ -141,21 +134,12 @@ export default class SessionDetailPage {
     { defaultValue: [] },
   );
   private readonly contextIds = computed(() =>
-    resolveKpis(this.sensorList.value())
-      .filter((k) => CONTEXT_KPIS.includes(k.key))
-      .flatMap((k) => k.sensorIds.slice(0, 1)),
+    contextSensorIds(this.sensorList.value()),
   );
   protected readonly context = httpResource<HistoryResponse>(() => {
     const range = this.window();
     const ids = this.contextIds();
-    if (!range || ids.length === 0) return undefined;
-    const [from, to] = range;
-    // 1 s buckets keep the raw resolution; long sessions get ~600 points per series.
-    const step = Math.max(1000, Math.ceil((to - from) / 600 / 1000) * 1000);
-    return {
-      url: "/api/history",
-      params: { sensors: ids.join(","), from, to, step },
-    };
+    return range && ids.length ? contextRequest(ids, ...range) : undefined;
   });
   protected readonly contextCharts = computed(() =>
     chartsByUnit(this.context.hasValue() ? this.context.value() : undefined),

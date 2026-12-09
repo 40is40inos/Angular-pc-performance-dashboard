@@ -12,6 +12,8 @@ import {
   type SessionDetail,
   type StoredSensor,
 } from "@pc-dash/shared";
+import { NEVER } from "rxjs";
+import { TelemetrySource } from "../../core/telemetry/telemetry-source";
 import fixture from "../../../../../fixtures/lhm-sample.synthetic.json";
 import {
   type ChartSeries,
@@ -63,6 +65,8 @@ describe("SessionDetailPage", () => {
         provideHttpClient(),
         provideHttpClientTesting(),
         provideRouter([]),
+        // Stream "down": settings are not requested, so the defaults (165 Hz) apply.
+        { provide: TelemetrySource, useValue: { connect: () => NEVER } },
       ],
       // Keep @defer placeholders: viewport triggers need a real layout.
       deferBlockBehavior: DeferBlockBehavior.Manual,

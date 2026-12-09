@@ -121,6 +121,14 @@ export default class SessionsPage {
     })),
   );
 
+  /** The two newest finished sessions: older as A (baseline), newer as B. */
+  protected readonly compareLink = computed(() => {
+    const [newer, older] = this.sessions
+      .value()
+      .filter((s) => s.endedAt !== null);
+    return newer && older ? { a: older.id, b: newer.id } : null;
+  });
+
   protected async stop(): Promise<void> {
     this.requestError.set(null);
     this.stopping.set(true);
