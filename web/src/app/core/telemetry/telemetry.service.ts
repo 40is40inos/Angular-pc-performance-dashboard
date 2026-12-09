@@ -26,5 +26,7 @@ export class TelemetryService {
   readonly history = computed(() => this.state().history);
   readonly connection = computed(() => connectionOf(this.state()));
   readonly lastUpdate = computed(() => this.state().lastTs);
+  readonly recorder = computed(() => this.state().recorder);
+  readonly liveFps = computed(() => this.state().fps);
   readonly kpis = computed(() => resolveKpis([...this.readings().values()]));
 }
