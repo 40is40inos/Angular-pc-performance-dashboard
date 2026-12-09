@@ -1,0 +1,103 @@
+<a class="back" routerLink="/sessions">← Sessions</a>
+
+@if (session.isLoading() && !detail()) {
+  <mat-progress-bar mode="indeterminate" aria-label="Loading session" />
+}
+@if (session.error()) {
+  <p class="error" role="alert">
+    Could not load this session. It may have been deleted, or the agent is not
+    running.
+  </p>
+}
+
+@if (detail(); as s) {
+  <h1>
+    {{ s.process }}
+    <span class="when">{{ s.startedAt | date: "medium" }}</span>
+  </h1>
+
+  <dl class="stats">
+    @for (stat of stats(); track stat.label) {
+      <div>
+        <dt>{{ stat.label }}</dt>
+        <dd>{{ stat.value }}</dd>
+      </div>
+    }
+  </dl>
+
+  <form class="meta" [formRoot]="metaForm">
+    <mat-form-field subscriptSizing="dynamic">
+      <mat-label>Tag</mat-label>
+      <input
+        matInput
+        placeholder="e.g. undervolt -0.075V"
+        [formField]="metaForm.tag"
+        appFieldErrors
+      />
+      @for (e of metaForm.tag().errors(); track e.kind) {
+        <mat-error>{{ e.message }}</mat-error>
+      }
+    </mat-form-field>
+    <mat-form-field class="notes" subscriptSizing="dynamic">
+      <mat-label>Notes</mat-label>
+      <textarea
+        matInput
+        rows="2"
+        [formField]="metaForm.notes"
+        appFieldErrors
+      ></textarea>
+      @for (e of metaForm.notes().errors(); track e.kind) {
+        <mat-error>{{ e.message }}</mat-error>
+      }
+    </mat-form-field>
+    <button
+      matButton="outlined"
+      type="submit"
+      [disabled]="metaForm().submitting() || !metaForm().dirty()"
+    >
+      Save
+    </button>
+    <span class="status" role="status">
+      @if (saved()) {
+        Saved.
+      }
+    </span>
+    @if (saveError()) {
+      <p class="error" role="alert">{{ saveError() }}</p>
+    }
+  </form>
+
+  <app-time-series-chart
+    title="Frame time"
+    unit="ms"
+    zoom
+    [series]="frameTimes()"
+    [referenceLines]="refLines"
+    [xRange]="window()"
+    [group]="group()"
+  />
+
+  @defer (on viewport) {
+    <app-fps-histogram [frametimes]="frametimeValues()" />
+  } @placeholder {
+    <div class="placeholder">FPS distribution</div>
+  }
+
+  @defer (on viewport) {
+    @for (chart of contextCharts(); track chart.unit) {
+      <app-time-series-chart
+        [title]="chart.title"
+        [unit]="chart.unit"
+        [series]="chart.series"
+        [xRange]="window()"
+        [group]="group()"
+      />
+    } @empty {
+      @if (!context.isLoading()) {
+        <p class="hint">No sensor history stored for this session's time.</p>
+      }
+    }
+  } @placeholder {
+    <div class="placeholder">Temperatures, clocks and power</div>
+  }
+}

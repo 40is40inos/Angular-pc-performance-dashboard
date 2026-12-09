@@ -1,7 +1,8 @@
 import { HttpBackend, HttpClient } from "@angular/common/http";
 import { inject, Injectable } from "@angular/core";
 import { flattenLhm, type LhmNode } from "@pc-dash/shared";
-import { catchError, map, shareReplay } from "rxjs";
+import { catchError, forkJoin, map, of, shareReplay } from "rxjs";
+import { demoSessions } from "./demo-sessions";
 
 /** Loads the fixtures the demo mode replays, once per app. */
 @Injectable({ providedIn: "root" })
@@ -15,4 +16,29 @@ export class DemoData {
     map((tree) => flattenLhm(tree, 0)),
     shareReplay(1),
   );
+
+  /** Sessions built from the PresentMon fixtures. The real capture is optional. */
+  readonly sessions$ = forkJoin([
+    this.text("presentmon-sample.csv"),
+    this.text("presentmon-sample-v1.synthetic.csv"),
+    this.text("presentmon-sample-v2.synthetic.csv"),
+  ]).pipe(
+    map(([real, v1, v2]) =>
+      demoSessions(
+        [
+          { csv: v1, tag: "stock" },
+          { csv: v2, tag: "undervolt -0.075V" },
+          { csv: real, tag: "real capture" },
+        ],
+        Date.now(),
+      ),
+    ),
+    shareReplay(1),
+  );
+
+  private text(name: string) {
+    return this.http
+      .get(`demo/${name}`, { responseType: "text" })
+      .pipe(catchError(() => of(null)));
+  }
 }

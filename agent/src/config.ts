@@ -12,6 +12,7 @@ export interface AgentConfig {
   dbPath: string;
   rawHours: number;
   retentionDays: number;
+  presentmonPath: string;
 }
 
 const int = (value: string | undefined, fallback: number) => {
@@ -34,5 +35,9 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AgentConfig {
       fileURLToPath(new URL("../data/pcdash.db", import.meta.url)),
     rawHours: int(env["RAW_HOURS"], 24),
     retentionDays: int(env["RETENTION_DAYS"], 7),
+    // <repo>/tools/PresentMon.exe, both from src/ and dist/.
+    presentmonPath:
+      env["PRESENTMON_PATH"] ??
+      fileURLToPath(new URL("../../tools/PresentMon.exe", import.meta.url)),
   };
 }

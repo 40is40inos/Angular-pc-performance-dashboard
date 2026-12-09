@@ -1,4 +1,10 @@
-import type { AgentStatus, SensorReading, StreamEvent } from "@pc-dash/shared";
+import type {
+  AgentStatus,
+  FpsEvent,
+  RecorderStatus,
+  SensorReading,
+  StreamEvent,
+} from "@pc-dash/shared";
 
 /** `down`: no stream from the agent. `stale`: agent is up but LHM is not. */
 export type ConnectionState = "live" | "stale" | "down";
@@ -24,6 +30,10 @@ export interface TelemetryState {
   history: readonly HistoryPoint[];
   /** Timestamp of the newest data from LHM. */
   lastTs: number | null;
+  /** PresentMon recorder state, as last reported by the agent. */
+  recorder: RecorderStatus | null;
+  /** Latest live FPS sample; null when not recording. */
+  fps: FpsEvent | null;
 }
 
 export const HISTORY_WINDOW_MS = 5 * 60_000;
@@ -34,6 +44,8 @@ export const initialTelemetryState: TelemetryState = {
   readings: new Map(),
   history: [],
   lastTs: null,
+  recorder: null,
+  fps: null,
 };
 
 export function connectionOf(state: TelemetryState): ConnectionState {
@@ -49,6 +61,18 @@ export function telemetryReducer(
   switch (event.type) {
     case "connection":
       return { ...state, streamOpen: event.state === "open" };
+    case "session":
+      return {
+        ...state,
+        recorder: {
+          state: event.state,
+          session: event.session,
+          error: event.error,
+        },
+        fps: event.state === "recording" ? state.fps : null,
+      };
+    case "fps":
+      return { ...state, fps: event };
     case "snapshot": {
       const readings = new Map(event.readings.map((r) => [r.id, r]));
       // A stale snapshot repeats the last readings; only fresh data goes into the history.
@@ -66,6 +90,7 @@ export function telemetryReducer(
           ]
         : state.history;
       return {
+        ...state,
         streamOpen: true,
         status: event.status,
         readings,

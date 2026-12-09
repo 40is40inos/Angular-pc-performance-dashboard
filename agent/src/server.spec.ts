@@ -127,6 +127,49 @@ describe("history routes", () => {
   });
 });
 
+describe("session routes", () => {
+  it("lists, reads, patches and validates sessions", async () => {
+    app = createApp({ config: testConfig, logger: false });
+    const status = await app.server.inject("/api/sessions/current");
+    expect(status.json()).toEqual({
+      state: "idle",
+      session: null,
+      error: null,
+    });
+
+    // PresentMon is not installed in tests: start fails cleanly with 503.
+    const start = await app.server.inject({
+      method: "POST",
+      url: "/api/sessions/start",
+      payload: { process: "cs2.exe" },
+    });
+    expect(start.statusCode).toBe(503);
+    expect(start.json<{ message: string }>().message).toMatch(/not found/);
+
+    const bad = await app.server.inject({
+      method: "POST",
+      url: "/api/sessions/start",
+      payload: { process: "x" },
+    });
+    expect(bad.statusCode).toBe(400);
+    expect(
+      (await app.server.inject({ method: "POST", url: "/api/sessions/stop" }))
+        .statusCode,
+    ).toBe(409);
+    expect((await app.server.inject("/api/sessions/99")).statusCode).toBe(404);
+    expect((await app.server.inject("/api/sessions/abc")).statusCode).toBe(400);
+
+    const created = app.recorder["options"].store.create("cs2.exe", 1);
+    const patched = await app.server.inject({
+      method: "PATCH",
+      url: `/api/sessions/${created.id}`,
+      payload: { tag: "stock" },
+    });
+    expect(patched.json()).toMatchObject({ tag: "stock", notes: "" });
+    expect((await app.server.inject("/api/sessions")).json()).toHaveLength(1);
+  });
+});
+
 describe("StreamHub", () => {
   it("sends retry + initial event, broadcasts, and stops writing to removed clients", () => {
     const hub = new StreamHub(60_000);
