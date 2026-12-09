@@ -1,15 +1,15 @@
 /** API contract shared by agent and web. */
 
 export type SensorType =
-  | 'temperature'
-  | 'clock'
-  | 'load'
-  | 'power'
-  | 'voltage'
-  | 'fan'
-  | 'data'
+  | "temperature"
+  | "clock"
+  | "load"
+  | "power"
+  | "voltage"
+  | "fan"
+  | "data"
   /** LHM types the dashboard does not chart (control %, current, throughput, ...). */
-  | 'other';
+  | "other";
 
 export interface SensorReading {
   /** LHM `SensorId` (e.g. `/intelcpu/0/temperature/0`), or a path built from the tree. */
@@ -27,7 +27,7 @@ export interface SensorReading {
 }
 
 /** `live`: LHM answered the last poll. `stale`: LHM is unreachable, readings are old. */
-export type AgentStatus = 'live' | 'stale';
+export type AgentStatus = "live" | "stale";
 
 export interface HealthResponse {
   status: AgentStatus;
@@ -47,7 +47,7 @@ export interface SensorsResponse {
 export type StreamEvent = SnapshotEvent;
 
 export interface SnapshotEvent {
-  type: 'snapshot';
+  type: "snapshot";
   status: AgentStatus;
   ts: number;
   readings: SensorReading[];
