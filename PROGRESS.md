@@ -214,3 +214,40 @@ Autonomous build log. One section per phase: plan, what was done, check results,
 ### Open issues
 
 - Unsaved edits on the Settings page are replaced if the settings reload (agent reconnects) while editing.
+
+## Phase 6: Portfolio polish
+
+### Plan
+
+- Demo build: `ng build -c demo` forces demo mode (file replacement of a build flag), so the deployed site needs no `?demo=1`. Relative fixture URLs already work under a sub-path.
+- GitHub Pages: `.github/workflows/pages.yml` builds the demo with `--base-href /<repo>/`, copies `index.html` to `404.html` (deep links), deploys with the official Pages actions. Manual trigger (`workflow_dispatch`) because Pages must first be enabled in the repo settings, which only the owner should do.
+- Playwright (PLAN's tech stack: 1–2 e2e): `web/e2e/` against the dev server in demo mode: Live renders tiles and charts; Sessions → detail → Compare. CI job installs Chromium and runs them.
+- Screenshots: a Playwright spec (run on demand) writes `docs/screenshots/*.png` for the README.
+- README: what it is, live demo link, screenshots, architecture (Mermaid), run locally (LHM, PresentMon, rights), demo mode, FPS method, project layout, scripts, limitations.
+
+### Done
+
+- `npm run build:demo -w web` (`-c production,demo`): `build-flags.ts` is replaced by `build-flags.demo.ts`, so demo mode is always on. `npm run dev:demo` uses the same configuration (no `?demo=1` needed).
+- `.github/workflows/pages.yml`: builds the demo with the repo name as base href, adds `404.html` for deep links, deploys to Pages (manual trigger).
+- Playwright: `web/e2e/demo.spec.ts` (Live tiles + charts; Sessions → detail → Compare), new `e2e` CI job. `npm run screenshots -w web` regenerates `docs/screenshots/`.
+- README: features, screenshots, Mermaid architecture, Windows setup (LHM, PresentMon, Performance Log Users), agent env vars, FPS method, demo deploy, layout, scripts, limitations.
+
+### Checks
+
+- `npm run lint` ✅ · `npm run typecheck` ✅ (now includes `web/e2e`) · `npm test` ✅ (shared 39 + 2 skipped, agent 28, web 56) · `npm run build` ✅ (initial 136 kB gzip) · `npm run e2e -w web` ✅ (2 passed)
+- Manual: demo build served under `/Angular-pc-performance-dashboard/` (like Pages): demo forced on, fixtures load, navigation works.
+- Not run: the Pages workflow itself (Pages is not enabled on the repo yet).
+
+### Decisions
+
+- Pages workflow is manual (`workflow_dispatch`). Reason: enabling Pages is a repo setting for the owner; an automatic deploy on every push would fail until then.
+- Demo forced by a file replacement, not a runtime flag. Reason: standard Angular build configuration; no `?demo=1` in the shared link.
+- Playwright uses the installed Chrome (`channel: "chrome"`). Reason: no 150 MB browser download locally; GitHub's Ubuntu runners ship Chrome.
+- e2e runs against the dev server in demo mode. Reason: covers routing, lazy chunks and the demo API without an agent; no extra static server dependency.
+- Screenshots are a separate Playwright project, run on demand. Reason: reproducible README images without slowing CI.
+
+### Open issues
+
+- To publish the demo: enable Pages (Settings → Pages → Source: GitHub Actions) and run **Deploy demo**.
+- ngx-echarts logs "There is a chart instance already initialized on the dom" once per chart on the Live page (lazy ECharts + first options change race inside ngx-echarts). Harmless; the chart keeps one instance.
+- `docs/screenshots` come from the synthetic fixtures; regenerate after adding real captures.
