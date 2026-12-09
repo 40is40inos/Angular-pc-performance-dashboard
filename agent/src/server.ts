@@ -1,5 +1,5 @@
 import {
-  DEFAULT_REFRESH_HZ,
+  DEFAULT_SETTINGS,
   type HealthResponse,
   type HistoryResponse,
   type SensorsResponse,
@@ -59,11 +59,9 @@ export function createApp({
   const db = openDatabase(config.dbPath);
   // Env config gives the defaults; values saved on the Settings page win.
   const settings = new SettingsStore(db, {
-    pinnedTiles: null,
-    thresholds: {},
+    ...DEFAULT_SETTINGS,
     pollMs: config.pollIntervalMs,
     retentionDays: config.retentionDays,
-    refreshHz: DEFAULT_REFRESH_HZ,
   });
   const poller = new LhmPoller({
     url: config.lhmUrl,

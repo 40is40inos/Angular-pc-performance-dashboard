@@ -25,4 +25,11 @@ export const SETTINGS_LIMITS = {
   refreshHz: { min: 30, max: 540 },
 } as const;
 
-export const DEFAULT_REFRESH_HZ = 165;
+/** Defaults before anything is saved. The agent replaces poll and retention with its env config. */
+export const DEFAULT_SETTINGS: Settings = {
+  pinnedTiles: null,
+  thresholds: {},
+  pollMs: 1000,
+  retentionDays: 7,
+  refreshHz: 165,
+};
