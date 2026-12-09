@@ -23,5 +23,15 @@ export const routes: Routes = [
     title: "Session · PC Dashboard",
     loadComponent: () => import("./features/sessions/session-detail-page"),
   },
+  {
+    path: "compare",
+    title: "Compare · PC Dashboard",
+    loadComponent: () => import("./features/compare/compare-page"),
+  },
+  {
+    path: "settings",
+    title: "Settings · PC Dashboard",
+    loadComponent: () => import("./features/settings/settings-page"),
+  },
   { path: "**", redirectTo: "live" },
 ];
