@@ -6,15 +6,18 @@ export interface SseClient {
   end(): void;
 }
 
+/** The web app treats ~2 missed heartbeats as a dead stream. */
+export const HEARTBEAT_MS = 5000;
+
 /** Fan-out of Server-Sent Events to every connected browser tab. */
 export class StreamHub {
   private readonly clients = new Set<SseClient>();
   private readonly heartbeat: NodeJS.Timeout;
 
-  constructor(heartbeatMs = 15_000) {
-    // Comment lines keep proxies from closing idle connections.
+  constructor(heartbeatMs = HEARTBEAT_MS) {
+    // A named event (not an SSE comment) so the browser can see it and detect a silent, dead stream.
     this.heartbeat = setInterval(
-      () => this.writeAll(": ping\n\n"),
+      () => this.writeAll("event: ping\ndata: \n\n"),
       heartbeatMs,
     );
     this.heartbeat.unref();
