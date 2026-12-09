@@ -3,6 +3,7 @@ import type {
   HealthResponse,
   HistoryResponse,
   SensorsResponse,
+  Settings,
   SnapshotEvent,
 } from "@pc-dash/shared";
 import { afterEach, describe, expect, it } from "vitest";
@@ -197,5 +198,62 @@ describe("StreamHub", () => {
       `data: ${JSON.stringify(event)}\n\n`,
     ]);
     expect(hub.size).toBe(0);
+  });
+});
+
+describe("settings routes", () => {
+  const valid = {
+    pinnedTiles: ["gpuTemp", "cpuPackageTemp"],
+    thresholds: { gpuTemp: { warn: 75, crit: 85 } },
+    pollMs: 2000,
+    retentionDays: 14,
+    refreshHz: 144,
+  };
+
+  it("serves defaults, saves, and applies the poll interval", async () => {
+    app = createApp({
+      config: testConfig,
+      logger: false,
+      fetchJson: async () => tree,
+    });
+    const defaults = (
+      await app.server.inject("/api/settings")
+    ).json<Settings>();
+    expect(defaults).toMatchObject({
+      pinnedTiles: null,
+      thresholds: {},
+      pollMs: testConfig.pollIntervalMs,
+      retentionDays: testConfig.retentionDays,
+    });
+
+    const put = await app.server.inject({
+      method: "PUT",
+      url: "/api/settings",
+      payload: valid,
+    });
+    expect(put.statusCode).toBe(200);
+    expect((await app.server.inject("/api/settings")).json()).toEqual(valid);
+    expect(app.poller.nextDelayMs()).toBe(2000);
+  });
+
+  it("rejects out-of-range values and warn >= crit", async () => {
+    app = createApp({
+      config: testConfig,
+      logger: false,
+      fetchJson: async () => tree,
+    });
+    const tooFast = await app.server.inject({
+      method: "PUT",
+      url: "/api/settings",
+      payload: { ...valid, pollMs: 10 },
+    });
+    expect(tooFast.statusCode).toBe(400);
+    const inverted = await app.server.inject({
+      method: "PUT",
+      url: "/api/settings",
+      payload: { ...valid, thresholds: { gpuTemp: { warn: 90, crit: 80 } } },
+    });
+    expect(inverted.statusCode).toBe(400);
+    expect(inverted.json<{ message: string }>().message).toContain("gpuTemp");
   });
 });
