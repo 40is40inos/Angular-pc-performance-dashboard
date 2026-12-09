@@ -1,14 +1,18 @@
 import type {
   HealthResponse,
+  HistoryResponse,
   SensorsResponse,
   SnapshotEvent,
+  StoredSensor,
 } from "@pc-dash/shared";
 import Fastify, {
   type FastifyInstance,
   type FastifyServerOptions,
 } from "fastify";
 import type { AgentConfig } from "./config";
+import { openDatabase } from "./db";
 import { LhmPoller, type FetchJson } from "./lhm-poller";
+import { SampleStore } from "./sample-store";
 import { StreamHub } from "./stream-hub";
 
 export interface AppDeps {
@@ -21,6 +25,17 @@ export interface App {
   server: FastifyInstance;
   poller: LhmPoller;
   hub: StreamHub;
+  store: SampleStore;
+}
+
+const MAINTENANCE_MS = 5 * 60_000;
+const MAX_HISTORY_SENSORS = 20;
+
+interface HistoryQuerystring {
+  sensors: string;
+  from: number;
+  to: number;
+  step?: number;
 }
 
 export function createApp({ config, fetchJson, logger = true }: AppDeps): App {
@@ -35,7 +50,32 @@ export function createApp({ config, fetchJson, logger = true }: AppDeps): App {
     log: server.log,
     fetchJson,
   });
-  poller.onSnapshot((event) => hub.broadcast(event));
+  const db = openDatabase(config.dbPath);
+  const store = new SampleStore(db);
+
+  let lastStoredTs = 0;
+  poller.onSnapshot((event) => {
+    hub.broadcast(event);
+    // Stale snapshots repeat old readings; store only fresh polls.
+    if (event.status !== "live" || event.ts <= lastStoredTs) return;
+    lastStoredTs = event.ts;
+    try {
+      store.write(event.readings);
+    } catch (err) {
+      server.log.error({ err }, "failed to store samples");
+    }
+  });
+
+  const maintain = () => {
+    try {
+      store.maintain(Date.now(), config);
+    } catch (err) {
+      server.log.error({ err }, "history maintenance failed");
+    }
+  };
+  maintain();
+  const maintenance = setInterval(maintain, MAINTENANCE_MS);
+  maintenance.unref();
 
   const snapshot = (): SnapshotEvent => ({
     type: "snapshot",
@@ -57,6 +97,43 @@ export function createApp({ config, fetchJson, logger = true }: AppDeps): App {
     readings: poller.readings,
   }));
 
+  server.get("/api/history/sensors", async (): Promise<StoredSensor[]> =>
+    store.sensors(),
+  );
+
+  server.get<{ Querystring: HistoryQuerystring }>(
+    "/api/history",
+    {
+      schema: {
+        querystring: {
+          type: "object",
+          required: ["sensors", "from", "to"],
+          properties: {
+            sensors: { type: "string", minLength: 1, maxLength: 4000 },
+            from: { type: "integer", minimum: 0 },
+            to: { type: "integer", minimum: 0 },
+            step: { type: "integer", minimum: 1000 },
+          },
+        },
+      },
+    },
+    async (request, reply): Promise<HistoryResponse | undefined> => {
+      const { sensors, from, to, step = 1000 } = request.query;
+      if (to <= from) {
+        await reply.code(400).send({ message: "`to` must be after `from`" });
+        return;
+      }
+      const ids = [...new Set(sensors.split(",").filter(Boolean))];
+      if (ids.length > MAX_HISTORY_SENSORS) {
+        await reply
+          .code(400)
+          .send({ message: `At most ${MAX_HISTORY_SENSORS} sensors` });
+        return;
+      }
+      return store.history({ ids, from, to, stepMs: step });
+    },
+  );
+
   server.get("/api/stream", (request, reply) => {
     reply.hijack();
     reply.raw.writeHead(200, {
@@ -71,7 +148,9 @@ export function createApp({ config, fetchJson, logger = true }: AppDeps): App {
   server.addHook("onClose", async () => {
     poller.stop();
     hub.close();
+    clearInterval(maintenance);
+    db.close();
   });
 
-  return { server, poller, hub };
+  return { server, poller, hub, store };
 }
