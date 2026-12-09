@@ -57,6 +57,12 @@ describe("PresentMonParser", () => {
     expect(parsePresentMonCsv(csv)[0].frametimeMs).toBe(4);
   });
 
+  it("keeps a separate timeline per swap chain", () => {
+    const csv =
+      "Application,ProcessID,SwapChainAddress,MsBetweenPresents\ng,1,0xA,4\ng,1,0xB,16\ng,1,0xA,4\n";
+    expect(parsePresentMonCsv(csv).map((f) => f.tMs)).toEqual([4, 16, 8]);
+  });
+
   it("yields nothing without a frame time column", () => {
     expect(parsePresentMonCsv("Application,ProcessID\ng,1\n")).toEqual([]);
   });
