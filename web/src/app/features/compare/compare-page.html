@@ -1,0 +1,115 @@
+<h1>Compare sessions</h1>
+
+<div class="pickers">
+  <mat-form-field subscriptSizing="dynamic">
+    <mat-label>A (baseline)</mat-label>
+    <mat-select
+      [value]="selectedA()"
+      (selectionChange)="pick('a', $event.value)"
+    >
+      @for (s of finished(); track s.id) {
+        <mat-option [value]="s.id">{{ label(s) }}</mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
+  <mat-form-field subscriptSizing="dynamic">
+    <mat-label>B</mat-label>
+    <mat-select
+      [value]="selectedB()"
+      (selectionChange)="pick('b', $event.value)"
+    >
+      @for (s of finished(); track s.id) {
+        <mat-option [value]="s.id">{{ label(s) }}</mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
+</div>
+
+@if (loading()) {
+  <mat-progress-bar mode="indeterminate" aria-label="Loading sessions" />
+}
+@if (error()) {
+  <p class="error" role="alert">
+    Could not load the sessions. Is the agent running?
+  </p>
+}
+
+@if (rows().length) {
+  <table class="delta">
+    <caption class="visually-hidden">
+      FPS statistics, B compared with A
+    </caption>
+    <thead>
+      <tr>
+        <th scope="col">Metric</th>
+        <th scope="col" class="num">A</th>
+        <th scope="col" class="num">B</th>
+        <th scope="col" class="num">B − A</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (row of rows(); track row.label) {
+        <tr>
+          <th scope="row">{{ row.label }}</th>
+          <td class="num">{{ row.a | number: "1.0-2" }} {{ row.unit }}</td>
+          <td class="num">{{ row.b | number: "1.0-2" }} {{ row.unit }}</td>
+          <td class="num" [class]="row.verdict">
+            @if (row.delta !== null) {
+              {{ row.delta > 0 ? "+" : "" }}{{ row.delta | number: "1.0-2" }}
+              @if (row.pct !== null) {
+                ({{ row.pct > 0 ? "+" : "" }}{{ row.pct | number: "1.0-1" }}%)
+              }
+              <span class="visually-hidden">{{ row.verdict }}</span>
+            } @else {
+              —
+            }
+          </td>
+        </tr>
+      }
+    </tbody>
+  </table>
+} @else if (!loading()) {
+  <p class="hint">
+    Pick two sessions.
+    @if (finished().length < 2) {
+      You need at least two finished sessions: record some on the
+      <a routerLink="/sessions">Sessions</a> page.
+    }
+  </p>
+}
+
+@if (curves().length) {
+  <app-percentile-chart [series]="curves()" />
+}
+
+@if (rows().length && hardware().length) {
+  <table class="delta">
+    <caption>
+      Average hardware readings during each session
+    </caption>
+    <thead>
+      <tr>
+        <th scope="col">Sensor</th>
+        <th scope="col" class="num">A</th>
+        <th scope="col" class="num">B</th>
+        <th scope="col" class="num">B − A</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (row of hardware(); track row.id) {
+        <tr>
+          <th scope="row">{{ row.label }}</th>
+          <td class="num">{{ row.a | number: "1.0-1" }} {{ row.unit }}</td>
+          <td class="num">{{ row.b | number: "1.0-1" }} {{ row.unit }}</td>
+          <td class="num">
+            @if (row.delta !== null) {
+              {{ row.delta > 0 ? "+" : "" }}{{ row.delta | number: "1.0-1" }}
+            } @else {
+              —
+            }
+          </td>
+        </tr>
+      }
+    </tbody>
+  </table>
+}

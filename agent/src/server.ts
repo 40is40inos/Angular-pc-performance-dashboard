@@ -1,9 +1,10 @@
-import type {
-  HealthResponse,
-  HistoryResponse,
-  SensorsResponse,
-  SnapshotEvent,
-  StoredSensor,
+import {
+  DEFAULT_SETTINGS,
+  type HealthResponse,
+  type HistoryResponse,
+  type SensorsResponse,
+  type SnapshotEvent,
+  type StoredSensor,
 } from "@pc-dash/shared";
 import { spawn as nodeSpawn } from "node:child_process";
 import Fastify, {
@@ -17,6 +18,8 @@ import { SampleStore } from "./sample-store";
 import { type SpawnFn, SessionRecorder } from "./session-recorder";
 import { registerSessionRoutes } from "./session-routes";
 import { SessionStore } from "./session-store";
+import { registerSettingsRoutes } from "./settings-routes";
+import { SettingsStore } from "./settings-store";
 import { StreamHub } from "./stream-hub";
 
 export interface AppDeps {
@@ -53,15 +56,21 @@ export function createApp({
   const server = Fastify({ logger });
   const startedAt = Date.now();
   const hub = new StreamHub();
+  const db = openDatabase(config.dbPath);
+  // Env config gives the defaults; values saved on the Settings page win.
+  const settings = new SettingsStore(db, {
+    ...DEFAULT_SETTINGS,
+    pollMs: config.pollIntervalMs,
+    retentionDays: config.retentionDays,
+  });
   const poller = new LhmPoller({
     url: config.lhmUrl,
-    intervalMs: config.pollIntervalMs,
+    intervalMs: settings.get().pollMs,
     maxBackoffMs: config.maxBackoffMs,
     timeoutMs: config.lhmTimeoutMs,
     log: server.log,
     fetchJson,
   });
-  const db = openDatabase(config.dbPath);
   const store = new SampleStore(db);
 
   let lastStoredTs = 0;
@@ -91,7 +100,8 @@ export function createApp({
 
   const maintain = () => {
     try {
-      store.maintain(Date.now(), config);
+      const { retentionDays } = settings.get();
+      store.maintain(Date.now(), { rawHours: config.rawHours, retentionDays });
     } catch (err) {
       server.log.error({ err }, "history maintenance failed");
     }
@@ -99,6 +109,11 @@ export function createApp({
   maintain();
   const maintenance = setInterval(maintain, MAINTENANCE_MS);
   maintenance.unref();
+
+  registerSettingsRoutes(server, settings, (saved) => {
+    poller.setIntervalMs(saved.pollMs);
+    maintain(); // apply a shorter retention now, not in 5 minutes
+  });
 
   const snapshot = (): SnapshotEvent => ({
     type: "snapshot",

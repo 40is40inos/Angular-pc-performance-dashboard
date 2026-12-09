@@ -4,9 +4,13 @@
   --chart-height: 280px;
 }
 
-.back {
-  color: var(--mat-sys-primary);
-  width: fit-content;
+.links {
+  display: flex;
+  gap: 24px;
+
+  a {
+    color: var(--mat-sys-primary);
+  }
 }
 
 h1 {

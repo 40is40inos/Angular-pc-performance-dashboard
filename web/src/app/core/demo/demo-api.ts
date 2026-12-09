@@ -5,16 +5,18 @@ import {
   HttpResponse,
 } from "@angular/common/http";
 import { inject } from "@angular/core";
-import type {
-  FpsSession,
-  HistoryResponse,
-  RecorderStatus,
-  SensorReading,
-  SessionDetail,
-  StoredSensor,
-  UpdateSessionRequest,
+import {
+  DEFAULT_SETTINGS,
+  type FpsSession,
+  type HistoryResponse,
+  type RecorderStatus,
+  type SensorReading,
+  type SessionDetail,
+  type Settings,
+  type StoredSensor,
+  type UpdateSessionRequest,
 } from "@pc-dash/shared";
-import { map } from "rxjs";
+import { map, of } from "rxjs";
 import { demoReadings } from "./demo-data";
 import { DemoData } from "./demo-data.service";
 import { DEMO_MODE } from "./demo-mode";
@@ -43,10 +45,12 @@ export function demoHistory(
       name,
       type,
       unit,
-      points: times.flatMap((t, i): [number, number][] => {
+      points: times.flatMap((t): [number, number][] => {
         // Stretch the live wave so each bucket is 0.3 s of it: smooth curves at any range, no aliasing.
+        // Based on absolute time, so two windows (e.g. two sessions) get different values.
         const sensor = base.find((r) => r.id === id) as SensorReading;
-        const value = demoReadings([sensor], i * 300, () => 0.5)[0].value;
+        const value = demoReadings([sensor], (t / step) * 300, () => 0.5)[0]
+          .value;
         return value === null ? [] : [[t, value]];
       }),
     })),
@@ -126,9 +130,25 @@ function answerSessions(req: HttpRequest<unknown>, sessions: SessionDetail[]) {
   return notFound(req);
 }
 
+const SETTINGS_KEY = "pcdash.demo.settings";
+
+/** Demo settings live in localStorage, so they survive a reload of the demo site. */
+function answerSettings(req: HttpRequest<unknown>) {
+  if (req.method === "PUT") {
+    localStorage.setItem(SETTINGS_KEY, JSON.stringify(req.body));
+    return new HttpResponse({ status: 200, body: req.body as Settings });
+  }
+  const stored = localStorage.getItem(SETTINGS_KEY);
+  const body: Settings = stored
+    ? { ...DEFAULT_SETTINGS, ...(JSON.parse(stored) as Partial<Settings>) }
+    : DEFAULT_SETTINGS;
+  return new HttpResponse({ status: 200, body });
+}
+
 /** In demo mode, answers /api/* from fixtures so every page works without the agent. */
 export const demoApiInterceptor: HttpInterceptorFn = (req, next) => {
   if (!inject(DEMO_MODE) || !req.url.startsWith("/api/")) return next(req);
+  if (req.url === "/api/settings") return of(answerSettings(req));
   const data = inject(DemoData);
   if (req.url.startsWith("/api/sessions")) {
     return data.sessions$.pipe(

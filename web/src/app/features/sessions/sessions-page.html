@@ -56,7 +56,14 @@
 </section>
 
 <section aria-labelledby="list-title">
-  <h2 id="list-title">Past sessions</h2>
+  <div class="list-header">
+    <h2 id="list-title">Past sessions</h2>
+    @if (compareLink(); as q) {
+      <a matButton routerLink="/compare" [queryParams]="q"
+        >Compare the last two</a
+      >
+    }
+  </div>
   @if (sessions.error()) {
     <p class="error" role="alert">
       Could not load sessions. Is the agent running?

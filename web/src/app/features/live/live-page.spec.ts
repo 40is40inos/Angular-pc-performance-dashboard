@@ -1,9 +1,20 @@
-import { ChangeDetectionStrategy, Component, input } from "@angular/core";
+import {
+  ChangeDetectionStrategy,
+  Component,
+  input,
+  signal,
+} from "@angular/core";
 import { TestBed } from "@angular/core/testing";
 import { Title } from "@angular/platform-browser";
-import { flattenLhm, type LhmNode } from "@pc-dash/shared";
+import {
+  DEFAULT_SETTINGS,
+  flattenLhm,
+  type LhmNode,
+  type Settings,
+} from "@pc-dash/shared";
 import { Subject } from "rxjs";
 import fixture from "../../../../../fixtures/lhm-sample.synthetic.json";
+import { SettingsService } from "../../core/settings/settings.service";
 import { TelemetrySource } from "../../core/telemetry/telemetry-source";
 import type { SourceEvent } from "../../core/telemetry/telemetry.reducer";
 import {
@@ -26,11 +37,14 @@ class FakeChart {
 
 describe("LivePage", () => {
   const events = new Subject<SourceEvent>();
+  const settings = signal<Settings>(DEFAULT_SETTINGS);
 
   beforeEach(() => {
+    settings.set(DEFAULT_SETTINGS);
     TestBed.configureTestingModule({
       providers: [
         { provide: TelemetrySource, useValue: { connect: () => events } },
+        { provide: SettingsService, useValue: { settings } },
       ],
     });
     TestBed.overrideComponent(LivePage, {
@@ -69,5 +83,30 @@ describe("LivePage", () => {
     expect(temps[0].data).toEqual([[1000, 71]]);
 
     expect(TestBed.inject(Title).getTitle()).toBe("71°C · Live · PC Dashboard");
+  });
+
+  it("shows only pinned tiles, in the saved order, with saved thresholds", async () => {
+    settings.set({
+      ...DEFAULT_SETTINGS,
+      pinnedTiles: ["gpuTemp", "cpuPackageTemp"],
+      thresholds: { cpuPackageTemp: { warn: 60, crit: 70 } },
+    });
+    const page = TestBed.createComponent(LivePage);
+    const el = page.nativeElement as HTMLElement;
+    events.next({
+      type: "snapshot",
+      status: "live",
+      ts: 1000,
+      readings: flattenLhm(fixture as LhmNode, 1000),
+    });
+    await page.whenStable();
+
+    const tiles = [...el.querySelectorAll("app-kpi-tile")];
+    expect(tiles.map((t) => t.textContent)).toEqual([
+      expect.stringContaining("GPU temp"),
+      expect.stringContaining("CPU package"),
+    ]);
+    // 71 °C is above the custom crit of 70.
+    expect(tiles[1].textContent).toContain("Hot");
   });
 });

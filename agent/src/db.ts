@@ -48,6 +48,10 @@ const SCHEMA = `
     frametime_ms REAL NOT NULL
   );
   CREATE INDEX IF NOT EXISTS frames_by_session ON frames (session_id, t_ms);
+  CREATE TABLE IF NOT EXISTS settings (
+    key TEXT PRIMARY KEY,
+    value TEXT NOT NULL
+  );
 `;
 
 /** Opens (and creates) the agent database. Use ":memory:" in tests. */

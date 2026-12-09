@@ -11,7 +11,9 @@ import {
   KPI_DEFINITIONS,
   type Kpi,
   type KpiKey,
+  levelOf,
 } from "../../core/telemetry/kpis";
+import { SettingsService } from "../../core/settings/settings.service";
 import { TelemetryService } from "../../core/telemetry/telemetry.service";
 import { KpiTile } from "../../shared/ui/kpi-tile";
 import {
@@ -42,8 +44,10 @@ const AGGREGATES = new Map(KPI_DEFINITIONS.map((d) => [d.key, d.aggregate]));
   template: `
     <h1 class="visually-hidden">Live</h1>
     <section class="tiles" aria-label="Key metrics">
-      @for (kpi of telemetry.kpis(); track kpi.key) {
+      @for (kpi of tiles(); track kpi.key) {
         <app-kpi-tile [kpi]="kpi" />
+      } @empty {
+        <p>No tiles pinned. Choose some in Settings.</p>
       }
     </section>
     <section class="charts" aria-label="Last 5 minutes">
@@ -76,10 +80,24 @@ const AGGREGATES = new Map(KPI_DEFINITIONS.map((d) => [d.key, d.aggregate]));
 export default class LivePage {
   protected readonly telemetry = inject(TelemetryService);
   private readonly title = inject(Title);
+  private readonly settings = inject(SettingsService).settings;
 
   private readonly kpisByKey = computed(
     () => new Map(this.telemetry.kpis().map((k) => [k.key, k])),
   );
+
+  /** Pinned tiles in the saved order, colored with the saved thresholds. */
+  protected readonly tiles = computed(() => {
+    const { pinnedTiles, thresholds } = this.settings();
+    const kpis = this.kpisByKey();
+    const keys = pinnedTiles ?? KPI_DEFINITIONS.map((d) => d.key);
+    return keys.flatMap((key) => {
+      const kpi = kpis.get(key as KpiKey);
+      if (!kpi) return []; // unknown key saved by an older version
+      const custom = thresholds[key];
+      return [custom ? { ...kpi, level: levelOf(kpi.value, custom) } : kpi];
+    });
+  });
 
   /** Each chart line is a KPI over the 5-minute history, aggregated the same way as its tile. */
   protected readonly charts = computed(() => {
