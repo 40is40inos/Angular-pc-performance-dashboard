@@ -8,5 +8,10 @@ export const routes: Routes = [
     title: "Live · PC Dashboard",
     loadComponent: () => import("./features/live/live-page"),
   },
+  {
+    path: "history",
+    title: "History · PC Dashboard",
+    loadComponent: () => import("./features/history/history-page"),
+  },
   { path: "**", redirectTo: "live" },
 ];

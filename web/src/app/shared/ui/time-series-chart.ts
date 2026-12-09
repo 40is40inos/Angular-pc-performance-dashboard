@@ -1,4 +1,5 @@
 import {
+  booleanAttribute,
   ChangeDetectionStrategy,
   Component,
   computed,
@@ -61,6 +62,8 @@ export class TimeSeriesChart {
   readonly title = input.required<string>();
   readonly unit = input("");
   readonly series = input.required<readonly ChartSeries[]>();
+  /** Adds mouse-wheel zoom and a range slider. Usage: `<app-time-series-chart zoom />`. */
+  readonly zoom = input(false, { transform: booleanAttribute });
 
   /** Only the names shape the layout; comparing them stops `options` from rebuilding on new data. */
   private readonly seriesNames = computed(
@@ -83,10 +86,11 @@ export class TimeSeriesChart {
 
   protected readonly options = computed<EChartsCoreOption>(() => {
     const unit = this.unit();
+    const zoom = this.zoom();
     return {
       backgroundColor: "transparent",
       animation: false,
-      grid: { left: 48, right: 16, top: 36, bottom: 24 },
+      grid: { left: 48, right: 16, top: 36, bottom: zoom ? 60 : 24 },
       legend: { type: "scroll", top: 0, data: this.seriesNames() },
       tooltip: {
         trigger: "axis",
@@ -94,6 +98,9 @@ export class TimeSeriesChart {
           typeof v === "number" ? `${formatValue(v)} ${unit}` : "—",
       },
       xAxis: { type: "time" },
+      dataZoom: zoom
+        ? [{ type: "inside" }, { type: "slider", height: 20, bottom: 8 }]
+        : [],
       yAxis: { type: "value", scale: true },
       series: this.seriesNames().map((name) => ({
         name,

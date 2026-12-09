@@ -1,0 +1,93 @@
+<h1>History</h1>
+
+<div class="controls">
+  <mat-form-field class="sensor-picker" subscriptSizing="dynamic">
+    <mat-label>Sensors</mat-label>
+    <mat-select
+      multiple
+      [value]="selectedIds()"
+      (selectionChange)="select($event.value)"
+    >
+      @for (group of sensorGroups(); track group.hardware) {
+        <mat-optgroup [label]="group.hardware">
+          @for (sensor of group.sensors; track sensor.id) {
+            <mat-option [value]="sensor.id"
+              >{{ sensor.name }} ({{ sensor.unit }})</mat-option
+            >
+          }
+        </mat-optgroup>
+      }
+    </mat-select>
+  </mat-form-field>
+
+  <mat-button-toggle-group
+    aria-label="Time range"
+    [value]="activeRange()"
+    (change)="setRange($event.value)"
+  >
+    @for (preset of presets; track preset) {
+      <mat-button-toggle [value]="preset">{{ preset }}</mat-button-toggle>
+    }
+    <mat-button-toggle value="custom">Custom</mat-button-toggle>
+  </mat-button-toggle-group>
+
+  @if (activeRange() === "custom") {
+    <mat-form-field subscriptSizing="dynamic">
+      <mat-label>Dates</mat-label>
+      <mat-date-range-input [rangePicker]="picker">
+        <input
+          matStartDate
+          placeholder="Start"
+          [value]="customStart()"
+          (dateChange)="startChanged($event.value)"
+        />
+        <input
+          matEndDate
+          placeholder="End"
+          [value]="customEnd()"
+          (dateChange)="endChanged($event.value)"
+        />
+      </mat-date-range-input>
+      <mat-datepicker-toggle matIconSuffix [for]="picker" />
+      <mat-date-range-picker #picker />
+    </mat-form-field>
+  }
+
+  <button matButton type="button" (click)="refresh()">Refresh</button>
+  <button
+    matButton="outlined"
+    type="button"
+    [disabled]="!history.hasValue()"
+    (click)="exportCsv()"
+  >
+    Export CSV
+  </button>
+</div>
+
+@if (history.isLoading()) {
+  <mat-progress-bar mode="indeterminate" aria-label="Loading history" />
+}
+@if (history.error()) {
+  <p class="error" role="alert">
+    Could not load history. Is the agent running?
+  </p>
+}
+
+@for (chart of charts(); track chart.unit) {
+  <app-time-series-chart
+    [title]="chart.title"
+    [unit]="chart.unit"
+    [series]="chart.series"
+    zoom
+  />
+} @empty {
+  @if (!history.isLoading() && !history.error()) {
+    <p class="empty">
+      @if (selectedIds().length === 0) {
+        Pick one or more sensors to see their history.
+      } @else {
+        No data stored for this range yet.
+      }
+    </p>
+  }
+}
