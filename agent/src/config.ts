@@ -1,3 +1,5 @@
+import { fileURLToPath } from "node:url";
+
 export interface AgentConfig {
   host: string;
   port: number;
@@ -6,6 +8,10 @@ export interface AgentConfig {
   /** Upper bound for the retry delay while LHM is unreachable. */
   maxBackoffMs: number;
   lhmTimeoutMs: number;
+  /** SQLite file; ":memory:" for tests. */
+  dbPath: string;
+  rawHours: number;
+  retentionDays: number;
 }
 
 const int = (value: string | undefined, fallback: number) => {
@@ -22,5 +28,11 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AgentConfig {
     pollIntervalMs: int(env["POLL_MS"], 1000),
     maxBackoffMs: int(env["MAX_BACKOFF_MS"], 30_000),
     lhmTimeoutMs: int(env["LHM_TIMEOUT_MS"], 2000),
+    // agent/data/ both from src/ (dev) and dist/ (bundled).
+    dbPath:
+      env["DB_PATH"] ??
+      fileURLToPath(new URL("../data/pcdash.db", import.meta.url)),
+    rawHours: int(env["RAW_HOURS"], 24),
+    retentionDays: int(env["RETENTION_DAYS"], 7),
   };
 }

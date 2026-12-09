@@ -95,3 +95,14 @@ Autonomous build log. One section per phase: plan, what was done, check results,
 ### Open issues
 
 - KPI patterns are verified only against synthetic names; check the Live page with the real capture.
+
+## Phase 3: Persistence and History
+
+### Plan
+
+- `agent/src/db.ts`: `node:sqlite` (WAL), tables `sensors` (integer key ↔ sensor id + metadata), `samples` and `samples_1m` (`(sensor, ts, value)`, `WITHOUT ROWID`, PK `(sensor, ts)`).
+- `agent/src/sample-store.ts` (tests first, in-memory DB): `write(readings)` in one transaction per poll; `maintain(now)` rolls raw rows older than 24 h into 1-minute averages and deletes 1-minute rows past retention (7 d); `history({ids, from, to, step})` aggregates both tables into `step` buckets; `sensors()`.
+- Routes: `GET /api/history?sensors=a,b&from&to&step` (JSON-schema validated, step raised so a series has ≤ 2000 points), `GET /api/history/sensors`. Types in `shared`.
+- Web:
+  - `features/history/history-page.ts`: query params (`sensors`, `range`, `from`, `to`) bound to `input()`s with `withComponentInputBinding`; `httpResource` for sensors and history; one zoomable chart per unit; range presets + custom date range; CSV export (`history-csv.ts`, tested).
+  - Demo: `demoApiInterceptor` answers `/api/history*` from the fixture so History works without the agent; fixture loading moves to a shared `DemoData` service.
