@@ -109,4 +109,26 @@ describe("LivePage", () => {
     // 71 °C is above the custom crit of 70.
     expect(tiles[1].textContent).toContain("Hot");
   });
+
+  it("explains why there are no readings: agent down, then LHM unreachable, then gone when live", async () => {
+    const page = TestBed.createComponent(LivePage);
+    const notice = () =>
+      (page.nativeElement as HTMLElement).querySelector(".notice")
+        ?.textContent ?? null;
+    await page.whenStable();
+    expect(notice()).toContain("agent isn't responding");
+
+    events.next({ type: "snapshot", status: "stale", ts: 1000, readings: [] });
+    await page.whenStable();
+    expect(notice()).toContain("LibreHardwareMonitor is unreachable");
+
+    events.next({
+      type: "snapshot",
+      status: "live",
+      ts: 2000,
+      readings: flattenLhm(fixture as LhmNode, 2000),
+    });
+    await page.whenStable();
+    expect(notice()).toBeNull();
+  });
 });

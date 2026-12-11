@@ -43,6 +43,22 @@ const AGGREGATES = new Map(KPI_DEFINITIONS.map((d) => [d.key, d.aggregate]));
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <h1 class="visually-hidden">Live</h1>
+    @switch (telemetry.connection()) {
+      @case ("stale") {
+        <p class="notice" role="status">
+          No readings: LibreHardwareMonitor is unreachable. Start it as
+          administrator and turn on
+          <strong>Options → Remote Web Server → Run</strong> (port 8085). This
+          page updates by itself once it answers.
+        </p>
+      }
+      @case ("down") {
+        <p class="notice" role="status">
+          No readings: the agent isn't responding. Start it with
+          <code>npm run dev</code>; this page reconnects by itself.
+        </p>
+      }
+    }
     <section class="tiles" aria-label="Key metrics">
       @for (kpi of tiles(); track kpi.key) {
         <app-kpi-tile [kpi]="kpi" />
@@ -64,6 +80,22 @@ const AGGREGATES = new Map(KPI_DEFINITIONS.map((d) => [d.key, d.aggregate]));
     :host {
       display: grid;
       gap: 16px;
+    }
+    .notice {
+      margin: 0;
+      padding: 12px 16px;
+      border-radius: 8px;
+      background: var(--mat-sys-error-container);
+      color: var(--mat-sys-on-error-container);
+      /* Connection starts as "down" until the first event: wait 1 s so a normal load doesn't flash it. */
+      animation: appear 0s 1s both;
+    }
+    @keyframes appear {
+      from {
+        visibility: hidden;
+        height: 0;
+        padding-block: 0;
+      }
     }
     .tiles {
       display: grid;
